@@ -1,0 +1,36 @@
+@font-face{font-family:Overpass;src:url(overpass-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Overpass;src:url(overpass-600.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Overpass;src:url(overpass-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Overpass;src:url(overpass-800.woff2) format('woff2');font-weight:800}
+:root{--ink:#1b2a49;--soft:#55617a;--line:#cdd5da;--land:#e6ece8;--water:#abcbdc;--hide:#b3126a;--tint:#f8e4ef;
+ --b1:#6b0a41;--b2:#b3126a;--b3:#dc6ca6;--b4:#efb1ce}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:400 15px/1.45 Overpass,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hide);outline-offset:2px}
+canvas{display:block;touch-action:none}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:800;text-wrap:balance}
+p{margin:0}
+/* station sign: the one loud element */
+.sign{background:var(--ink);color:#fff;padding:18px 20px 14px;border-radius:4px}
+.sign h1,.sign h2{font-size:27px;letter-spacing:-.01em}
+.sign p{color:#cdd6e8;margin-top:4px}
+.bul{display:inline-block;min-width:22px;height:22px;padding:2px 6px 0;border-radius:11px;font-weight:800;font-size:12.5px;line-height:19px;text-align:center;white-space:nowrap}
+.bul.bus{border-radius:3px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px 5px;font-weight:600}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+select{border:1.5px solid var(--ink);border-radius:4px;background:#fff;padding:7px 10px 5px;font-weight:600}
+.primary{background:var(--hide);color:#fff;border:0;border-radius:4px;padding:10px 16px 8px;font-weight:700}
+input[type=range]{accent-color:var(--hide);width:100%}
+.legs{list-style:none;margin:0;padding:0}
+.legs li{display:grid;grid-template-columns:52px auto 1fr;gap:10px;padding:7px 0;align-items:start}
+.legs .t{font-weight:700}
+.legs small{display:block;color:var(--soft);font-size:13.5px}
+.osm{position:absolute;right:6px;bottom:4px;font-size:11px;color:var(--soft);background:#ffffffc8;padding:1px 5px;border-radius:2px}
+.osm a{color:inherit}
+.back{color:inherit;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:6px 9px 4px;font-size:13.5px;z-index:9;max-width:260px}

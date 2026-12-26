@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulated round</title><link rel="stylesheet" href="assets/base.css">
+<style>
+body{display:grid;grid-template-columns:1fr 372px;grid-template-rows:1fr auto;height:100vh}
+#map{position:relative;overflow:hidden;min-height:0}
+#over{position:absolute;left:16px;top:16px;width:min(410px,calc(100% - 32px));pointer-events:none}
+aside{border-left:1.5px solid var(--ink);display:flex;flex-direction:column;min-height:0}
+aside header{padding:16px 18px 12px;border-bottom:1.5px solid var(--ink)}aside h2{font-size:22px;margin-bottom:10px}aside select{width:100%}
+#log{overflow:auto;flex:1;padding:4px 18px 20px}
+.q{border-bottom:1px solid var(--line);padding:12px 0 10px;display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;background:none;border-width:0 0 1px}
+.q b{font-size:16px}.q .a{font-weight:800}.q small{color:var(--soft);font-size:13.5px}.q small:last-child{text-align:right}
+.meter{grid-column:1/3;height:6px;background:var(--tint);border-radius:3px;margin-top:7px}.meter i{display:block;height:6px;background:var(--hide);border-radius:3px}
+#time{grid-column:1/3;border-top:1.5px solid var(--ink);padding:12px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+#lanes{width:100%;height:62px;display:block}#now{font-weight:800;font-size:25px;min-width:118px;text-align:right}
+details{margin-top:12px}summary{font-weight:600;cursor:pointer}details p{color:var(--soft);font-size:14px;margin-top:6px}.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600}.chk input{accent-color:var(--hide);width:17px;height:17px}
+@media(max-width:800px){body{display:block;height:auto}#map{height:62vh}aside{border:0;border-top:1.5px solid var(--ink)}#time{position:sticky;bottom:0;background:#fff;gap:10px;padding:8px 12px}#now{font-size:17px;min-width:70px}.sign h1{font-size:21px}}
+</style>
+<main id="map"><canvas aria-label="Map of the round"></canvas><div class="sign" id="over"><h1 id="state"></h1><p id="sub"></p></div><span class="osm">Water © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, transit data Metro Transit</span></main>
+<aside><header><h2>Seekers' notebook</h2><select id="rep" aria-label="Round"></select><label class="chk"><input type="checkbox" id="spoil" checked>Show where the hider is</label><details><summary>How the seekers decide</summary><p>They start with every station the hider could have reached. Each turn they ask the distance question that splits the list most evenly, cross off what the answer rules out, then ride to the station nearest the middle of what is left. They never see the hider's location.</p></details></header><div id="log"></div></aside>
+<div id="time"><button class="primary" id="play">Play</button><div><svg id="lanes" aria-hidden="true"></svg><input type="range" id="t" min="0" step="20" aria-label="Time in round"></div><div id="now"></div></div>
+<script src="assets/data.js"></script><script src="assets/map.js"></script><script>
+let R,t=0,raf=0,legs,hp;const all0=D.hubs[0].st.map((s,i)=>s&&s.a<=3600?i:-1).filter(i=>i>=0);
+const ov=innerWidth>800;
+const seek=t=>{let p=D.hubs[0].pos;for(const l of legs){if(t<l[1][0])break;const f=Math.min(1,(t-l[1][0])/Math.max(1,l[2][0]-l[1][0]));if(l[0]==='walk'||f>=1)p=[l[1][1]+(l[2][1]-l[1][1])*f,l[1][2]+(l[2][2]-l[1][2])*f];else p=along(l,f)}return p};
+function along(l,f){const s=l.s||(l.s=slice(l[0],[l[1][1],l[1][2]],[l[2][1],l[2][2]]));let L=[0];for(let i=1;i<s.length;i++)L.push(L[i-1]+miles(...s[i-1],...s[i]));const d=f*L[L.length-1];let i=1;while(i<s.length-1&&L[i]<d)i++;const g=(d-L[i-1])/Math.max(1e-9,L[i]-L[i-1]);return[s[i-1][0]+(s[i][0]-s[i-1][0])*g,s[i-1][1]+(s[i][1]-s[i-1][1])*g]}
+const hide=t=>{let p=D.hubs[0].pos;for(const l of hp){if(t<l[3])break;const f=Math.min(1,(t-l[3])/Math.max(1,l[4]-l[3]));p=l[0]==='walk'?[l[5]+(l[7]-l[5])*f,l[6]+(l[8]-l[6])*f]:along([l[0],[0,l[5],l[6]],[1,l[7],l[8]]],f)}return p};
+const done=()=>R.log.filter(q=>q[0]<=t);
+const M=new TMap($('canvas'),{pad:ov?[90,10,10,10]:[110,0,0,0],draw(c,m){if(!R)return;const L=done(),cand=new Set(L.length?L[L.length-1][7]:all0);
+  m.vehicles(c,t,false);
+  D.stations.forEach((s,i)=>{const on=cand.has(i);m.dot(c,s.lat,s.lon,on?6.5:3,on?'#fff':'#c7cfd3',on?'#b3126a':'#8b96a1',on?3:1)});
+  const q=L[L.length-1];if(q&&t-q[0]<900){const[x,y]=m.xy(q[5],q[6]);c.beginPath();c.arc(x,y,m.px(q[1]),0,7);if(q[2]){c.fillStyle='#b3126a1f';c.fill()}c.strokeStyle='#1b2a49';c.lineWidth=2;c.setLineDash([7,5]);c.stroke();c.setLineDash([])}
+  if($('#spoil').checked){const p=hide(t);const s=D.stations[R.h];if(t>=3600){const[x,y]=m.xy(s.lat,s.lon);c.beginPath();c.arc(x,y,Math.max(11,m.px(.25)),0,7);c.fillStyle='#b3126a55';c.fill()}m.dot(c,...p,8,'#b3126a','#fff',3);m.label(c,...p,'Hider',{bg:'#b3126a',dy:-14})}
+  const p=t<3600?D.hubs[0].pos:seek(t);m.dot(c,...p,8,'#1b2a49','#fff',3);m.label(c,...p,'Seekers',{dy:22})}});
+function ui(){const L=done(),n=L.length?L[L.length-1][4]:all0.length,end=t>=R.end,s=D.stations[R.h].n,sp=$('#spoil').checked;
+ $('#state').textContent=end?`Zone reached after ${dur(R.mins)}`:t<3600?`${Math.ceil((3600-t)/60)} min left to hide`:n===1?'One station left':`${n} stations left to search`;
+ let nx=legs.find(l=>l[0]!=='walk'&&t>=l[1][0]&&t<l[2][0]);
+ $('#sub').textContent=end?`Seekers step into the zone at ${sp?s:'the hider’s station'}. The search on foot begins.`:t<3600?(sp?(t<D.hubs[0].st[R.h].a?`The hider is heading for ${s}.`:`The hider is at ${s} with time to scout.`):'The hider is on the move.'):nx?`Seekers are on the ${rname(nx[0])}, off at ${cleanStop(nx[3])}.`:'Seekers are asking, waiting or walking.';
+ $('#now').textContent=clock(t);$('#t').value=t;
+ $('#log').innerHTML=L.length?L.slice().reverse().map(q=>`<button class="q" data-t="${q[0]}"><b>Within ${q[1]===.5?'½ mile':q[1]+(q[1]===1?' mile':' miles')} of us?</b><span class="a">${q[2]?'Yes':'No'}</span><small>${clock(q[0])}, ruled out ${q[3]-q[4]}</small><small>${q[4]} left</small><span class="meter"><i style="width:${Math.max(1.5,q[4]/all0.length*100)}%"></i></span></button>`).join(''):'<p style="padding-top:14px;color:var(--soft)">No questions yet. Seekers can start asking at '+clock(3600)+'.</p>';M.draw()}
+function lanes(){const v=$('#lanes'),W=v.getBoundingClientRect().width||700,T=R.end+300,x=s=>7+s/T*(W-14),seg=(a,b,y,r)=>`<rect x="${x(a)}" y="${y}" width="${Math.max(1.5,x(b)-x(a)-1)}" height="14" rx="2" fill="${r==='walk'?'#c3ccd6':METRO.has(r)&&+r>920?'#5d5e60':color(r)}"/>`;
+ v.innerHTML=`<text x="7" y="10" font-size="12" font-weight="700" fill="#b3126a">Hider</text><text x="${x(3600)+6}" y="10" font-size="12" font-weight="700" fill="#1b2a49">Seekers: rides in line colors, questions as ticks</text>`+hp.map(l=>seg(l[3],l[4],16,l[0])).join('')+`<rect x="${x(D.hubs[0].st[R.h].a)}" y="16" width="${x(R.end)-x(D.hubs[0].st[R.h].a)}" height="14" rx="2" fill="#b3126a40"/>`+legs.map(l=>seg(l[1][0],l[2][0],36,l[0])).join('')+R.log.map(q=>`<rect x="${x(q[0])}" y="33" width="2.5" height="20" fill="#1b2a49"/>`).join('')+`<line x1="${x(3600)}" x2="${x(3600)}" y1="0" y2="60" stroke="#1b2a49" stroke-dasharray="3 3"/>`}
+function load(i){R=D.replays[i];legs=R.legs.flatMap(l=>l[1]);hp=D.hubs[0].st[R.h].p;$('#t').max=R.end+300;lanes();ui()}
+$('#rep').innerHTML=D.replays.map((r,i)=>`<option value="${i}">Round ${i+1}: ${['found fast','a typical round','a strong hiding place'][i]}, ${dur(r.mins)}</option>`).join('');
+const stop=()=>{cancelAnimationFrame(raf);raf=0;$('#play').textContent='Play'};
+$('#rep').onchange=e=>{stop();t=0;load(+e.target.value)};$('#spoil').onchange=ui;$('#t').oninput=e=>{stop();t=+e.target.value;ui()};$('#log').onclick=e=>{const b=e.target.closest('.q');if(b){stop();t=+b.dataset.t;ui()}};
+$('#play').onclick=()=>{if(raf)return stop();if(t>=R.end)t=0;$('#play').textContent='Pause';let l=performance.now();const f=n=>{t=Math.min(R.end+60,t+(n-l)*.24);l=n;ui();t<R.end+60?raf=requestAnimationFrame(f):stop()};raf=requestAnimationFrame(f)};
+addEventListener('resize',()=>R&&lanes());addEventListener('fontsready',()=>M.draw());$('#rep').value=1;t=D.replays[1].log[4][0]+60;load(1);
+</script></html>

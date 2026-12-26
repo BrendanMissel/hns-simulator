@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hider on the go</title><link rel="stylesheet" href="assets/base.css">
+<style>
+body{background:#cfd9dc;display:grid;place-items:center;min-height:100vh;height:auto;padding:24px}
+#ph{width:390px;height:844px;background:#fff;border-radius:44px;border:9px solid var(--ink);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sign{border-radius:0;padding:26px 20px 14px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 12px}.sign h1{font-size:23px}.sign .n{font-size:50px;font-weight:800;line-height:.86;text-align:right}.sign p{margin:0}
+#map{height:228px;position:relative;flex:none;overflow:hidden}
+#wait{padding:12px 20px 8px;border-bottom:1.5px solid var(--ink)}#wait div{display:flex;justify-content:space-between;font-weight:700}
+#list{overflow:auto;flex:1;padding-bottom:20px}
+.g{padding:14px 20px 12px;border-bottom:1px solid var(--line)}.g h2{font-size:18px;display:flex;gap:8px;align-items:center}.g h2 span:last-child{margin-left:auto}.g .urgent{color:var(--hide)}
+.go{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.go button{border:1.5px solid var(--ink);background:#fff;border-radius:4px;padding:9px 10px 7px;font-weight:600;min-height:44px;text-align:left}.go button small{color:var(--soft);font-weight:400;margin-left:5px}.go .more{border-color:transparent;text-decoration:underline}
+#sheet{position:absolute;inset:auto 0 0;background:#fff;border-top:3px solid var(--ink);padding:18px 20px 26px;max-height:72%;overflow:auto}#sheet h2{font-size:24px;margin-bottom:4px}#sheet>p{color:var(--soft);margin-bottom:10px}
+.warn{background:var(--tint);padding:10px 12px 8px;border-radius:4px;margin:10px 0;font-weight:600}
+@media(max-width:500px){body{padding:0;display:block}#ph{width:100%;height:100vh;height:100dvh;border:0;border-radius:0}.sign{padding-top:16px}}
+</style>
+<div id="ph"><div class="sign"><div><p>You are at</p><h1>Stadium Village</h1></div><div><div class="n" id="left"></div><p>min left to hide</p></div></div>
+<div id="map"><canvas aria-label="Map of places you can still reach"></canvas><span class="osm">Water © OpenStreetMap</span></div>
+<div id="wait"><div><label for="w">If you leave <span id="wt"></span></label><span id="cnt"></span></div><input type="range" id="w" min="0" max="25" value="0"></div>
+<div id="list"></div><div id="sheet" hidden></div></div>
+<script src="assets/data.js"></script><script src="assets/map.js"></script><script>
+let w=0,sel=null,open=new Set;const h=D.hubs[3],TOT=D.phone[0].length;
+const M=new TMap($('canvas'),{bbox:[44.92,-93.32,45.005,-93.13],draw(c,m){const o=D.phone[w],on=new Set(o.map(x=>x[0]));D.stations.forEach((s,i)=>m.dot(c,s.lat,s.lon,on.has(i)?6:3,on.has(i)?'#b3126a':'#fff',on.has(i)?'#fff':'#7d8794',on.has(i)?2:1.2));
+ const x=sel!=null&&o.find(z=>z[0]===sel);if(x){m.route(c,x[2],4);const s=D.stations[sel];m.label(c,s.lat,s.lon,s.n,{bg:'#b3126a',dy:-10})}m.dot(c,...h.pos,8,'#1b2a49','#fff',3);if(!x)m.label(c,...h.pos,'You',{dy:20})},click(x,y){const i=M.nearest(x,y,24);if(i!=null&&D.phone[w].some(z=>z[0]===i))show(i)}});
+const first=x=>x[2].find(l=>l[0]!=='walk');
+function draw(){$('#left').textContent=30-w;$('#wt').textContent=w?'in '+w+' min':'right now';const o=D.phone[w];$('#cnt').textContent=o.length+' of '+TOT+' places';
+ const G={};for(const x of o){const f=first(x),k=f?f[0]+'|'+f[3]:'walk';(G[k]=G[k]||{f,x:[]}).x.push(x)}
+ const g=Object.values(G).sort((a,b)=>(a.f?a.f[3]:0)-(b.f?b.f[3]:0));
+ $('#list').innerHTML=g.map((q,i)=>{const m=q.f?Math.max(0,Math.floor((q.f[3]-w*60)/60)):0,ok=x=>x[1]<=1680,v=q.x.sort((a,b)=>ok(b)-ok(a)||b[1]-a[1]),n=open.has(i)?99:4;return`<div class="g"><h2>${q.f?bullet(q.f[0])+`<span>${esc(cleanStop(q.f[1]))}</span>`:bullet('walk')+'<span>On foot</span>'}<span class="${m<4&&q.f?'urgent':''}">${q.f?(m?m+' min':'Now'):''}</span></h2><div class="go">${v.slice(0,n).map(x=>`<button data-i="${x[0]}">${esc(D.stations[x[0]].n)}<small>${Math.floor(30-x[1]/60)} min spare</small></button>`).join('')}${v.length>n?`<button class="more" data-g="${i}">${v.length-n} more</button>`:''}</div></div>`}).join('')||'<div class="g">Nothing else fits. Stay here and make this station your zone.</div>';M.draw()}
+function show(i){sel=i;const x=D.phone[w].find(z=>z[0]===i),r=x[2].filter(l=>l[0]!=='walk');let slack=null;for(let k=0;k<x[2].length;k++)if(x[2][k][0]!=='walk'&&x[2].slice(0,k).some(l=>l[0]!=='walk')){const v=Math.floor((x[2][k][3]-x[2][k-1][4])/60);slack=slack==null?v:Math.min(slack,v)}
+ $('#sheet').hidden=false;$('#sheet').innerHTML=`<h2>${esc(D.stations[i].n)}</h2><p>Arrive ${clock(x[1])} with ${Math.floor(30-x[1]/60)} min to spare</p>${slack!=null?`<div class="warn">${slack<3?'Tight':'Comfortable'} connection: ${slack} min to change</div>`:''}${legsHTML(x[2])}<div style="display:flex;gap:10px;margin-top:14px"><button class="primary" id="pick">Hide here</button><button class="seg" style="padding:9px 14px 7px;background:#fff;font-weight:600" id="cl">Back to list</button></div>`;
+ $('#cl').onclick=()=>{sel=null;$('#sheet').hidden=true;M.draw()};$('#pick').onclick=e=>{e.target.textContent='Hiding place set'};M.draw()}
+$('#w').oninput=e=>{w=+e.target.value;sel=null;open.clear();$('#sheet').hidden=true;draw()};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){open.add(+b.dataset.g);draw()}else show(+b.dataset.i)};addEventListener('fontsready',()=>M.draw());draw();
+</script></html>
