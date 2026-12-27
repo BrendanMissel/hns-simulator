@@ -1,0 +1,136 @@
+.picker {
+  position: relative;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 8px 12px 6px;
+  white-space: nowrap;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background: var(--tint);
+}
+
+.button svg {
+  width: 12px;
+  height: 8px;
+  margin-top: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 230px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 6px;
+}
+
+.menu p {
+  padding: 7px 10px 4px;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.menu button {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+  padding: 4px 10px 2px;
+  font-size: 16px;
+}
+
+.menu button:hover {
+  background: var(--tint);
+}
+
+.menu button:focus-visible {
+  outline-offset: -3px;
+}
+
+.menu button::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  margin-top: -3px;
+}
+
+.menu button[aria-checked='true'] {
+  font-weight: 800;
+}
+
+.menu button[aria-checked='true']::before {
+  background: var(--hide);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--hide);
+}
+
+@media (max-width: 800px) {
+  .button {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 3px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    width: 100%;
+    height: 60px;
+    padding: 9px 6px 0;
+    font-size: 13.5px;
+  }
+
+  .button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .button svg {
+    width: 14px;
+    height: 20px;
+    margin: 0;
+    transform: rotate(180deg);
+  }
+
+  .button[aria-expanded='true'] svg {
+    transform: none;
+  }
+
+  .button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 8px;
+  }
+}

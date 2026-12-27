@@ -1,10 +1,15 @@
+import { useCity } from '../shell/city.ts';
 import { about } from '../site-map.ts';
 import { Page } from './Page.tsx';
 import styles from './Page.module.css';
 
 export default function About() {
+  const city = useCity();
   return (
-    <Page title={about.name} lead="An unofficial tool for planning hides on Twin Cities transit.">
+    <Page
+      title={about.name}
+      lead={`An unofficial tool for planning hides on ${city.name} transit.`}
+    >
       <div className={styles.text}>
         <p>Not connected to any show or to Metro Transit.</p>
         <h2>Credits</h2>

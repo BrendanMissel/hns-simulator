@@ -123,7 +123,7 @@ A failed check does not block merging until the repo owner makes it required. Th
 
 | Folder             | What it holds                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `apps/web`         | React app                                                                                             |
+| `apps/web`         | React app: the Reach map, On the go and About pages, and shared components                            |
 | `apps/server`      | API and worker                                                                                        |
 | `packages/core`    | Shared types and the reach engine. Must not depend on the browser or the server, and lint checks this |
 | `packages/transit` | Schedule and live data adapters, and city settings                                                    |
