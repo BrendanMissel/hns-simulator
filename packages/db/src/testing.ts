@@ -5,10 +5,12 @@ import { migrateDatabase } from './migrate.ts';
 
 const serverUrl = process.env.DATABASE_URL || 'postgres://hns:hns@localhost:5432/hns';
 
-export interface TestDatabase extends DatabaseConnection {
+export interface EmptyDatabase {
   url: string;
   drop: () => Promise<void>;
 }
+
+export interface TestDatabase extends DatabaseConnection, EmptyDatabase {}
 
 async function runOnServer(statement: string): Promise<void> {
   const client = new Client({ connectionString: serverUrl, connectionTimeoutMillis: 5_000 });
@@ -24,7 +26,7 @@ async function runOnServer(statement: string): Promise<void> {
   }
 }
 
-export async function createEmptyDatabase(): Promise<{ url: string; drop: () => Promise<void> }> {
+export async function createEmptyDatabase(): Promise<EmptyDatabase> {
   const name = `hns_test_${randomUUID().replaceAll('-', '')}`;
   await runOnServer(`create database ${name}`);
   const url = new URL(serverUrl);

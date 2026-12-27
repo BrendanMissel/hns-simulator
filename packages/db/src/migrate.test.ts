@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { migrateDatabase, migrationsFolder } from './migrate.ts';
-import { createEmptyDatabase } from './testing.ts';
+import { createEmptyDatabase, type EmptyDatabase } from './testing.ts';
 
-let database: Awaited<ReturnType<typeof createEmptyDatabase>>;
+let database: EmptyDatabase;
 let folder: string;
 
 beforeEach(async () => {
@@ -75,6 +75,11 @@ test('leaves nothing behind when a migration fails', async () => {
   await expect(migrateDatabase(database.url, folder)).rejects.toThrow();
   expect(await query("select to_regclass('visits') as visits")).toEqual([{ visits: null }]);
   expect(await history()).toEqual([]);
+});
+
+test('rejects when the connection is lost during a migration', async () => {
+  await writeMigrations('select pg_terminate_backend(pg_backend_pid());');
+  await expect(migrateDatabase(database.url, folder)).rejects.toThrow();
 });
 
 test('the committed migrations are in time order, or Drizzle would skip some', async () => {

@@ -33,7 +33,7 @@ function describeReply(reply: FastifyReply) {
   return { statusCode: reply.statusCode };
 }
 
-export function describeError(error: unknown): object {
+function describeError(error: unknown): object {
   if (!(error instanceof Error)) return { type: typeof error };
   const code = 'code' in error && typeof error.code === 'string' ? error.code : undefined;
   return {

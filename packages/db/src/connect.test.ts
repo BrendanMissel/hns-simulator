@@ -30,6 +30,24 @@ test('limits how long a statement can run', async () => {
   expect(rows).toEqual([{ statement_timeout: '30s' }]);
 });
 
+test('survives losing its connection in the middle of a transaction', async () => {
+  const errors: Error[] = [];
+  const connection = connect({
+    url: database.url,
+    onConnectionError: (error) => errors.push(error),
+  });
+  await expect(
+    connection.db.transaction(async (tx) => {
+      const { rows } = await tx.execute(sql`select pg_backend_pid() as pid`);
+      await database.db.execute(sql`select pg_terminate_backend(${rows[0]?.pid})`);
+      await expect.poll(() => errors).not.toHaveLength(0);
+      await tx.execute(sql`select 1`);
+    }),
+  ).rejects.toThrow();
+  await expect(connection.ping()).resolves.toBeUndefined();
+  await connection.close();
+});
+
 test('keeps the instant of a departure and the service date it belongs to', async () => {
   const departures = pgTable('departures', {
     serviceDate: date('service_date').notNull(),

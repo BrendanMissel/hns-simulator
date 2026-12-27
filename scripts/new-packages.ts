@@ -1,5 +1,5 @@
-export const minWeeklyDownloads = 50_000;
-export const minAgeDays = 90;
+const minWeeklyDownloads = 50_000;
+const minAgeDays = 90;
 
 export interface PackageFacts {
   weeklyDownloads: number;
@@ -22,11 +22,22 @@ export function directPackages(lockfile: string): Map<string, string> {
     const version = unquote(value).replace(/\(.*$/, '');
     if (version.startsWith('link:')) continue;
     const alias = /^(@?[^@:]+)@(.+)$/.exec(version);
-    if (alias?.[1] && alias[2]) packages.set(alias[1], alias[2]);
-    else packages.set(name, version);
+    const [realName, realVersion] = alias?.[1] && alias[2] ? [alias[1], alias[2]] : [name, version];
+    const known = packages.get(realName);
+    if (!known || isFromRegistry(known)) packages.set(realName, realVersion);
   }
   if (packages.size === 0) throw new Error('Found no packages in the lockfile');
   return packages;
+}
+
+export function packagesToCheck(
+  before: Map<string, string>,
+  after: Map<string, string>,
+): [name: string, version: string][] {
+  return [...after].filter(
+    ([name, version]) =>
+      !before.has(name) || (!isFromRegistry(version) && before.get(name) !== version),
+  );
 }
 
 function unquote(text: string): string {

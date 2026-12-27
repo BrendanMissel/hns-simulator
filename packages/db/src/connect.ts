@@ -30,7 +30,8 @@ export interface ConnectOptions {
 
 export function connect({ url, onConnectionError }: ConnectOptions): DatabaseConnection {
   const pool = new Pool({ connectionString: url, ...poolLimits });
-  pool.on('error', onConnectionError);
+  pool.on('connect', (client) => client.on('error', onConnectionError));
+  pool.on('error', () => {});
   return {
     db: drizzle({ client: pool }),
     ping: async () => {

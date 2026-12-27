@@ -6,7 +6,6 @@ import Fastify, {
   type RawServerDefault,
 } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import type { Logger } from 'pino';
 import { sendError, sendNotFound } from './errors.ts';
 import { healthRoutes, type ReadinessChecks } from './health.ts';
 import { serializeWithZod, validateWithZod, type ZodTypeProvider } from './schemas.ts';
@@ -20,18 +19,13 @@ export type App = FastifyInstance<
 >;
 
 export interface AppOptions {
-  logger: Logger;
+  logger: FastifyBaseLogger;
   readinessChecks?: ReadinessChecks;
 }
 
 /** Builds the API without starting it, so tests can call it directly. */
 export function buildApp({ logger, readinessChecks = {} }: AppOptions): App {
-  const app = Fastify<
-    RawServerDefault,
-    RawRequestDefaultExpression,
-    RawReplyDefaultExpression,
-    FastifyBaseLogger
-  >({
+  const app = Fastify({
     loggerInstance: logger,
     genReqId: () => randomUUID(),
     return503OnClosing: false,

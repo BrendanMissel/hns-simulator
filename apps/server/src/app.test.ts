@@ -76,8 +76,10 @@ test.each([
     413,
     'body_too_large',
   ],
+  ['a long parameter', `/api/near/${'x'.repeat(101)}`, 'text/plain', '', 414, 'url_too_long'],
 ])('uses the one error format for %s', async (_name, url, type, payload, status, code) => {
   start().post('/api/place', { schema: { body: place } }, () => 'unused');
+  app.post('/api/near/:where', () => 'unused');
   const response = await app.inject({
     method: 'POST',
     url,
@@ -98,6 +100,29 @@ test('hides the details of an unexpected error', async () => {
     error: { code: 'internal_error', message: 'Something went wrong' },
   });
   expect(logs).toContain('app.test.ts');
+});
+
+test('does not log a request that was cut off as a failure', async () => {
+  let failed = false;
+  start().addHook('onError', (_request, _reply, _error, done) => {
+    failed = true;
+    done();
+  });
+  app.post('/api/place', { schema: { body: place } }, () => 'unused');
+  await app.listen({ host: '127.0.0.1', port: 0 });
+  const { port } = app.server.address() as AddressInfo;
+  const request = httpRequest({
+    host: '127.0.0.1',
+    port,
+    path: '/api/place',
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'content-length': 100 },
+  }).on('error', () => {});
+  request.write('{"lat":');
+  await expect.poll(() => logs).toContain('incoming request');
+  request.destroy();
+  await expect.poll(() => failed).toBe(true);
+  expect(logs).not.toContain('request failed');
 });
 
 test('treats a response that does not match its schema as an unexpected error', async () => {

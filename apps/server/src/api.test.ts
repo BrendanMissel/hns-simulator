@@ -4,6 +4,11 @@ import { run } from './run.testing.ts';
 
 const api = { HOST: '127.0.0.1', PORT: '0' };
 
+async function listeningAddress(output: { stdout: string }) {
+  await expect.poll(() => output.stdout, { timeout: 4000 }).toContain('listening');
+  return /http:\/\/127\.0\.0\.1:\d+/.exec(output.stdout)?.[0];
+}
+
 test('refuses to start without a required setting, and names it', async () => {
   const { output, closed } = run('./api.ts', { HOST: '127.0.0.1' });
   expect(await closed).toEqual([1, null]);
@@ -16,8 +21,7 @@ test('stays up when the database goes away, and stops cleanly on SIGTERM', async
   const database = await createTestDatabase();
   const { child, output, closed } = run('./api.ts', { ...api, DATABASE_URL: database.url });
   try {
-    await expect.poll(() => output.stdout, { timeout: 4000 }).toContain('listening');
-    const address = /http:\/\/127\.0\.0\.1:\d+/.exec(output.stdout)?.[0];
+    const address = await listeningAddress(output);
     const status = async (path: string) => (await fetch(`${address}${path}`)).status;
     expect(await status('/api/health')).toBe(200);
     expect(await status('/api/ready')).toBe(200);
@@ -41,8 +45,7 @@ test('starts while the database is down, but is not ready', async () => {
     DATABASE_URL: 'postgres://hns:hns@127.0.0.1:1/hns',
   });
   try {
-    await expect.poll(() => output.stdout, { timeout: 4000 }).toContain('listening');
-    const address = /http:\/\/127\.0\.0\.1:\d+/.exec(output.stdout)?.[0];
+    const address = await listeningAddress(output);
     expect((await fetch(`${address}/api/ready`)).status).toBe(503);
     expect((await fetch(`${address}/api/health`)).status).toBe(200);
   } finally {
