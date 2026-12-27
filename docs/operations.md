@@ -119,7 +119,7 @@ Nothing backs these up yet. [Issue 27](https://github.com/BrendanMissel/hns-simu
 
 ## Change the database password
 
-1. Choose a new password with `openssl rand -hex 32`. Use only letters and digits, because it becomes part of an address.
+1. Choose a new password with `openssl rand -hex 32`.
 2. Set it in Postgres, which asks for it twice:
 
    ```bash

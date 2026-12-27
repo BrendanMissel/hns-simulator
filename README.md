@@ -57,7 +57,7 @@ Tests and type checks do not need a build first. Tests do need Postgres, so run 
 This is how the app runs on the server. The [operations guide](docs/operations.md) covers the server itself. To try it on your own computer, create `.env` in this folder once, then start everything:
 
 ```bash
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env
+(umask 077 && echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env)
 docker compose -f compose.yaml -f compose.local.yaml up --build --detach --wait
 ```
 

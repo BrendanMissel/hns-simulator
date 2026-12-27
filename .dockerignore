@@ -9,3 +9,9 @@
 **/.env.*
 docs
 mockups
+scripts
+*.md
+compose*.yaml
+Dockerfile
+**/*.test.ts
+**/*.test.tsx
