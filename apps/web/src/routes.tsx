@@ -5,15 +5,16 @@ import { NotFound } from './pages/NotFound.tsx';
 import { PageFailed } from './pages/PageFailed.tsx';
 import { Shell } from './shell/Shell.tsx';
 import { Titled } from './shell/Titled.tsx';
+import { about, onTheGo, reachMap } from './site-map.ts';
 
 export const routes: RouteObject[] = [
   {
     element: <Shell />,
     children: [
-      { index: true, element: <Navigate to="/reach-map" replace /> },
-      page('/reach-map', 'Reach map', () => import('./pages/ReachMap.tsx')),
-      page('/on-the-go', 'On the go', () => import('./pages/OnTheGo.tsx')),
-      page('/about', 'About', () => import('./pages/About.tsx')),
+      { index: true, element: <Navigate to={reachMap.path} replace /> },
+      page(reachMap, () => import('./pages/ReachMap.tsx')),
+      page(onTheGo, () => import('./pages/OnTheGo.tsx')),
+      page(about, () => import('./pages/About.tsx')),
       {
         path: '*',
         element: (
@@ -27,8 +28,7 @@ export const routes: RouteObject[] = [
 ];
 
 function page(
-  path: string,
-  name: string,
+  { path, name }: { path: string; name: string },
   load: () => Promise<{ default: ComponentType }>,
 ): RouteObject {
   const Content = lazy(load);

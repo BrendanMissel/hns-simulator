@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { stops } from '../stops.ts';
+import { stops } from '../site-map.ts';
 import styles from './NotFound.module.css';
 import { Page } from './Page.tsx';
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useMatch } from 'react-router';
-import { stops } from '../stops.ts';
+import { about, stops } from '../site-map.ts';
 import styles from './Navigation.module.css';
 
 export function Navigation() {
@@ -16,9 +16,9 @@ export function Navigation() {
           </li>
         ))}
       </ol>
-      <PageLink to="/about">
+      <PageLink to={about.path}>
         <i aria-hidden="true">i</i>
-        About
+        {about.name}
       </PageLink>
     </nav>
   );
