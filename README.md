@@ -16,7 +16,18 @@ Then, in this folder:
 
 ```bash
 pnpm install
+cp apps/server/.env.example apps/server/.env
 ```
+
+The second command creates your local server settings, which git ignores. The API will not start without the required ones:
+
+| Setting     | Required | What it does                                                                       |
+| ----------- | -------- | ---------------------------------------------------------------------------------- |
+| `HOST`      | Yes      | Address the API listens on. Use `0.0.0.0` inside a container                       |
+| `PORT`      | Yes      | Port the API listens on. The web app's dev server expects 3000                     |
+| `LOG_LEVEL` | No       | `trace`, `debug`, `info`, `warn`, `error`, `fatal` or `silent`. Defaults to `info` |
+
+Requests can contain a player's location, so logs leave out bodies, URLs, IP addresses and error messages. Do not log anything a player sent.
 
 ## Commands
 

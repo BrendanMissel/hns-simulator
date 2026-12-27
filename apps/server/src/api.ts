@@ -1,5 +1,31 @@
 import { buildApp } from './app.ts';
+import { createLogger } from './logger.ts';
+import { apiSettings, readSettingsOrExit } from './settings.ts';
 
-const app = buildApp();
-const address = await app.listen({ host: '127.0.0.1', port: 3000 });
-console.log(`API listening on ${address}`);
+const shutdownLimitMs = 9_000;
+
+const settings = readSettingsOrExit(apiSettings);
+const logger = createLogger(settings.LOG_LEVEL);
+const app = buildApp({ logger });
+
+let stopping = false;
+async function stop(signal: NodeJS.Signals): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+  logger.info({ signal }, 'stopping');
+  setTimeout(() => {
+    logger.error('requests did not finish in time');
+    process.exit(1);
+  }, shutdownLimitMs).unref();
+  await app.close();
+  logger.info('stopped');
+}
+process.on('SIGTERM', (signal) => void stop(signal));
+process.on('SIGINT', (signal) => void stop(signal));
+
+try {
+  await app.listen({ host: settings.HOST, port: settings.PORT });
+} catch (error) {
+  logger.fatal({ err: error }, 'could not start');
+  process.exit(1);
+}
