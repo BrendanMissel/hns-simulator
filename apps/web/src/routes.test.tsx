@@ -45,6 +45,12 @@ test('an unknown address shows itself and the way back', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'On the go' })).toBeDefined();
 });
 
+test('an unknown address below a page does not mark that page as current', () => {
+  open('/reach-map/foo');
+  expect(screen.getByText('/reach-map/foo')).toBeDefined();
+  expect(document.querySelector('[aria-current]')).toBeNull();
+});
+
 test('pages change with the keyboard, and focus moves to the new page', async () => {
   const user = userEvent.setup();
   open('/reach-map');

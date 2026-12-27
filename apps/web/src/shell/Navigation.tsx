@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link, useMatch } from 'react-router';
 import { stops } from '../stops.ts';
 import styles from './Navigation.module.css';
 
@@ -8,17 +9,26 @@ export function Navigation() {
       <ol>
         {stops.map(({ path, name }) => (
           <li key={path}>
-            <NavLink to={path}>
+            <PageLink to={path}>
               <i aria-hidden="true" />
               {name}
-            </NavLink>
+            </PageLink>
           </li>
         ))}
       </ol>
-      <NavLink to="/about">
+      <PageLink to="/about">
         <i aria-hidden="true">i</i>
         About
-      </NavLink>
+      </PageLink>
     </nav>
+  );
+}
+
+function PageLink({ to, children }: { to: string; children: ReactNode }) {
+  const isCurrent = useMatch(to) !== null;
+  return (
+    <Link to={to} aria-current={isCurrent ? 'page' : undefined}>
+      {children}
+    </Link>
   );
 }
