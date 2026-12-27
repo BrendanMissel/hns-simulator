@@ -1,6 +1,5 @@
 {
-  // Only the config files at the root. Each package has its own tsconfig.
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["*.config.ts"]
+  "include": ["*.config.ts", "scripts"]
 }

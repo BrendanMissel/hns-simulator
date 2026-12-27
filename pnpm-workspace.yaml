@@ -4,6 +4,13 @@ packages:
 
 engineStrict: true
 
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+allowBuilds: {}
+
 # One version of each shared tool. Packages refer to these as "catalog:".
 catalog:
   '@eslint/js': ^10.0.0
@@ -11,7 +18,7 @@ catalog:
   '@types/node': ^26.6.0
   '@types/react': ^19.3.0
   '@types/react-dom': ^19.0.0
-  '@vitejs/plugin-react': ^6.4.0
+  '@vitejs/plugin-react': ^6.3.1
   eslint: ^10.17.0
   eslint-config-prettier: ^10.2.0
   eslint-plugin-react-hooks: ^7.1.1
@@ -23,6 +30,6 @@ catalog:
   react-dom: ^19.3.1
   # typescript-eslint does not support TypeScript 6.1 or later yet.
   typescript: ~6.0.0
-  typescript-eslint: ^8.77.0
+  typescript-eslint: ^8.76.0
   vite: ^8.4.0
   vitest: ^5.1.0
