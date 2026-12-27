@@ -6,11 +6,12 @@ Tested against live feeds on Saturday, December 26, 2026, around 12:15 pm.
 
 **It is feasible, and the Twin Cities is a good first city.** Metro Transit publishes everything needed, free and without a key. A throwaway prototype computed real hider reach from it in 3 to 10 milliseconds per query.
 
-Three findings should shape the app:
+Four findings should shape the app:
 
 1. **Minneapolis and St. Paul are playable, on the line between small and medium.** Inside the two city borders there are 147 METRO stations in 113 square miles. The rulebook suggests 100 to 500 stations and 100 to 1,000 square miles for medium. A 30-minute hiding period from Target Field reaches about 70 of them, a 60-minute one nearly all.
 2. **Live data only helps for about the next hour.** Beyond that, agencies have not published predictions yet. Planning a future game has to run on schedules, ideally with typical delays added.
 3. **Where trains are now is not the useful part.** Arrival predictions decide how far a hider gets. Vehicle positions mostly make the map feel alive.
+4. **Other cities share the schedule format, but their live data varies.** Nine of the 14 live feeds decoded joined their schedule cleanly, and five need special handling. [ADR 1](adr/0001-common-transit-interface.md) proposes a common interface for this.
 
 ## What Metro Transit provides
 
@@ -65,15 +66,100 @@ How far ahead predictions exist:
 
 ## Adding other cities
 
-Most agencies use the same standard formats (GTFS and GTFS Realtime), so a new city should mostly be configuration: feed addresses, any key, which routes count as stations, and map borders. I requested one live feed from each of these and checked only that it answered.
+**Schedules are common ground. Live data is not.** I decoded every feed below that was available without a key on the evening of Saturday, December 26, 2026. Schedules came in the same format (GTFS) everywhere I could download one, so planning from schedules should carry over with little work. Live feeds mostly share a format too, but several cannot be joined to their own schedule without special handling.
 
-| Answered without a key | Needs a key or refused |
-|---|---|
-| Boston, New York (subway and bus), Philadelphia, Denver, Seattle, Atlanta, Pittsburgh, Madison, BART | Chicago CTA, Washington DC, Bay Area 511, Portland TriMet |
+| Group | Systems | What a new city takes |
+|---|---|---|
+| Works as is | Metro Transit, MVTA, Boston, New York buses, Philadelphia buses, Denver, Seattle, Pittsburgh buses, Madison | Settings only |
+| Needs a small fix | New York subway, BART, Atlanta, Philadelphia rail, Pittsburgh rail | Settings plus a matching rule |
+| Standard format, needs a key | Portland, Washington DC, Bay Area 511 | A key, then the same checks. **Live data not decoded** |
+| Own live format | Chicago | A custom live adapter. The schedule is standard |
 
-- Chicago's train API uses its own format, so it needs a custom adapter.
-- The [Mobility Database](https://mobilitydatabase.org/faq) and [Transitland](https://www.transit.land/documentation/concepts/source-feeds/) catalog feeds worldwide. Transitland refreshes live feeds only once a minute, so use catalogs to find feeds and poll the agency directly.
+### What the schedules have in common
+
+I checked 14 schedule downloads: all of the above except Washington DC and Bay Area 511, which need a key. For New York buses these details come from the Manhattan file.
+
+- **Always there:** stops with coordinates, routes, trips, direction, and a time at every stop. None left times blank, and none used frequency-only service ("every 10 minutes").
+- **Nearly always there:** route shapes and colors.
+- **Different everywhere:** how stops group into stations, and which routes feel like "metro".
+
+| System | Stops | Stops linked to a parent station | Notable |
+|---|---|---|---|
+| Metro Transit | 8,592 | 0% | METRO rapid bus is labeled as ordinary bus |
+| MVTA | 610 | 0% | Lists service by date only, with no weekly calendar |
+| Boston | 7,741 | 12% | Subway, light rail, bus, commuter rail and ferry in one file |
+| New York subway | 992 | 100% | |
+| New York buses | 1,823 | 0% | Six separate files, one per borough plus MTA Bus. Uses an extended bus type (711) |
+| Philadelphia buses, trolleys and subway | 13,424 | 1% | Bus and rail are zips inside one zip |
+| Denver | 8,037 | 8% | |
+| Seattle | 6,271 | 0% | |
+| Atlanta | 6,989 | 3% | |
+| Pittsburgh | 6,354 | 0% | |
+| Madison | 1,663 | 2% | |
+| BART | 109 | 100% | The main download is the *next* schedule. The current one is a separate dated file |
+| Chicago | 10,976 | 3% | |
+| Portland | 5,939 | 2% | |
+
+A low percentage is often fine, since only rail stops tend to be linked. Zero means the app must group platforms itself, as it does for METRO.
+
+### How well live data joins the schedule
+
+"Trips matched" means the live trip ID exists in the schedule. "Stops matched" means that trip really does visit that stop.
+
+| System | Trips matched | Stops matched | Times given as | Vehicle positions |
+|---|---|---|---|---|
+| Metro Transit | 100% | 100% | Departure | Yes, with phantom entries at 0,0 |
+| MVTA | 100% | 100% | Both | Yes |
+| Boston | 98% | 100% | Both | Yes |
+| New York buses | 100% | 100% | Both | Yes |
+| Philadelphia buses | 100% | 100% | Mostly arrival | Yes, 44% name a trip |
+| Denver | 100% | 100% | Both | Yes, 73% name a trip |
+| Seattle | 100% | 100% | Both | Yes |
+| Pittsburgh buses | 99% | 100% | Arrival | Yes, 55% name a trip |
+| Madison | 100% | 100% | Mostly arrival | Yes |
+| Atlanta | 100% | **38%** | Both, or none | Yes |
+| Pittsburgh rail | 100% | **72%** | Arrival | Not checked |
+| BART | **85%** | 100% | Both | No feed found |
+| New York subway | **0%** | 100% exist in the schedule | Both | **No coordinates** |
+| Philadelphia rail | 100% | **No stop IDs sent** | **Delay only** | Not checked |
+
+What is behind the odd ones:
+
+- **New York subway:** live IDs are a shortened form of the schedule's. Comparing the shared part matched 134 of 138 trips in the one feed I tested (the numbered lines).
+- **Atlanta:** live and schedule use different stop IDs for many of the same stops. The order of stops lines up for every stop, and matching that way puts them about a minute off schedule, as expected. So match on order. This one is dangerous because trip IDs match perfectly and hide the problem.
+- **BART:** sends no stop order, so match on stop ID. Its own documentation says Antioch trips have no match, which explains 10 of the 11 misses.
+- **Philadelphia rail:** sends "60 seconds late" with no clock time, so the app must add the delay to the schedule.
+- **Pittsburgh rail:** I did not find the cause of the 28% that miss.
+
+### How far ahead live data reaches
+
+Share of scheduled trips that already had a live record. This is one Saturday evening, so treat it as a rough guide.
+
+| System | Starting in the next hour | Starting 1 to 2 hours out |
+|---|---|---|
+| Madison | 100% | 57% |
+| Metro Transit | 96% | 9% |
+| Seattle | 93% | 0% |
+| Boston | 87% | 1% |
+| Philadelphia buses | 65% | 7% |
+| New York buses (Manhattan) | 62% | 12% |
+| Denver | 53% | 0% |
+| Atlanta | 41% | 15% |
+| Pittsburgh buses | 30% | 0% |
+
+MVTA had 100% in both columns, but only 7 trips in each. Atlanta's figure includes many cancelled trips. **Metro Transit is better than most.** Elsewhere the app will lean on the schedule sooner, so it should always show which times are live.
+
+### Access limits
+
+- **Chicago:** needs a key. The train service allows [50,000 requests a day](https://www.transitchicago.com/developers/traintracker/) by default.
+- **Bay Area 511:** needs a key, and allows only [60 requests an hour](https://511.org/open-data/transit) by default. Two feeds would update every two minutes at best.
+- **Portland:** needs an [application ID](https://developer.trimet.org/GTFS.shtml).
+- **Washington DC:** the [Mobility Database](https://mobilitydatabase.org/faq) lists a key for both schedule and live feeds.
 - Each agency has its own terms. Track them per city.
+
+### Common interface
+
+[ADR 1](adr/0001-common-transit-interface.md) proposes one data model for every system, with an adapter for each that handles the differences above.
 
 ## Station rule
 
@@ -104,7 +190,7 @@ Check existing work first. [JetLagHideAndSeek](https://github.com/taibeled/JetLa
 
 1. City check and reach map for the Twin Cities, from schedules plus live predictions.
 2. Recorded delays, so travel times show how reliable a connection is.
-3. A second city, preferably Boston or Denver, to prove the setup is reusable.
+3. Madison as a second city, then Atlanta, to test the common interface in ADR 1.
 4. Phone view for use during a real game.
 
 ## Publishing it safely
@@ -134,13 +220,13 @@ The [US Copyright Office](https://www.copyright.gov/register/tx-games.html) says
 
 ## Mockups
 
-Open [mockups/index.html](mockups/index.html). All three use the same real snapshot, and nothing updates live.
+Open [mockups/index.html](../mockups/index.html). All three use the same real snapshot, and nothing updates live.
 
 | Mockup | Question it answers |
 |---|---|
-| [City check](mockups/2-city-check.html) | Is this city worth a trip? |
-| [Reach map](mockups/1-reach-map.html) | Where could I hide? |
-| [Hider on the go](mockups/4-phone.html) | What can I still reach from here? |
+| [City check](../mockups/2-city-check.html) | Is this city worth a trip? |
+| [Reach map](../mockups/1-reach-map.html) | Where could I hide? |
+| [Hider on the go](../mockups/4-phone.html) | What can I still reach from here? |
 
 ## Decisions so far
 
