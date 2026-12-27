@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:new-packages": "node scripts/check-new-packages.ts"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

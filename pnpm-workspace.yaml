@@ -4,6 +4,19 @@ packages:
 
 engineStrict: true
 
+# Limits on packages from npm. The README explains them, and how to make an exception.
+# Some of these are pnpm's defaults, written out so an update cannot quietly change them.
+# Wait 7 days (in minutes) before using a new version. Hijacked releases are usually found sooner.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# Refuse a version published in a less trustworthy way than earlier ones.
+trustPolicy: no-downgrade
+# Dependencies of dependencies must come from the registry, not from git or a link.
+blockExoticSubdeps: true
+# No package may run a script on install unless it is listed in allowBuilds.
+strictDepBuilds: true
+allowBuilds: {}
+
 # One version of each shared tool. Packages refer to these as "catalog:".
 catalog:
   '@eslint/js': ^10.0.0
@@ -11,7 +24,7 @@ catalog:
   '@types/node': ^26.6.0
   '@types/react': ^19.3.0
   '@types/react-dom': ^19.0.0
-  '@vitejs/plugin-react': ^6.4.0
+  '@vitejs/plugin-react': ^6.3.1
   eslint: ^10.17.0
   eslint-config-prettier: ^10.2.0
   eslint-plugin-react-hooks: ^7.1.1
@@ -23,6 +36,6 @@ catalog:
   react-dom: ^19.3.1
   # typescript-eslint does not support TypeScript 6.1 or later yet.
   typescript: ~6.0.0
-  typescript-eslint: ^8.77.0
+  typescript-eslint: ^8.76.0
   vite: ^8.4.0
   vitest: ^5.1.0
