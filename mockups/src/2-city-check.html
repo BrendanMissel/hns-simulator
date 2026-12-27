@@ -7,9 +7,8 @@ h2{font-size:26px;margin-bottom:6px}.lede{color:var(--soft);max-width:68ch;margi
 .maps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.maps>div{min-width:0}.maps .m{height:170px;position:relative;overflow:hidden;border-radius:4px}.maps b{display:block;font-size:17px;margin-top:9px}.maps span{color:var(--soft)}
 table{border-collapse:separate;border-spacing:2px;width:100%}.heat td{height:44px;text-align:center;font-weight:600;font-size:14px;border-radius:3px;min-width:34px}.heat th{font-weight:600;text-align:left;font-size:14px;padding-right:10px;white-space:nowrap}.heat thead th{text-align:center;color:var(--soft);padding:0;font-weight:400}
 .scroll{overflow-x:auto}
-.strip{display:grid;grid-template-columns:190px 1fr;align-items:center}.strip svg{width:100%;height:96px;overflow:visible}
-.turns{border-collapse:collapse;max-width:680px}.turns th{text-align:left;font-weight:400;color:var(--soft)}.turns td,.turns th{padding:11px 16px 8px 0;border-bottom:1px solid var(--line)}.turns td{font-weight:700;font-size:17px}.fit{border-top:1px solid var(--line)}.fit div{display:grid;grid-template-columns:210px 150px 1fr;gap:18px;padding:14px 0 11px;border-bottom:1px solid var(--line)}.fit b{font-size:17px}
-@media(max-width:800px){main{padding:14px 14px 60px}.sign{padding:22px 18px 18px}.maps{grid-template-columns:1fr 1fr;gap:12px}.maps .m{height:110px}.strip{grid-template-columns:1fr}.fit div{grid-template-columns:1fr;gap:2px}}
+.fit{border-top:1px solid var(--line)}.fit div{display:grid;grid-template-columns:210px 150px 1fr;gap:18px;padding:14px 0 11px;border-bottom:1px solid var(--line)}.fit b{font-size:17px}
+@media(max-width:800px){main{padding:14px 14px 60px}.sign{padding:22px 18px 18px}.maps{grid-template-columns:1fr 1fr;gap:12px}.maps .m{height:110px}.fit div{grid-template-columns:1fr;gap:2px}}
 </style><main>
 <div class="sign"><h1 id="verdict"></h1><p id="why"></p></div>
 <section><h2>Does the network fit the rulebook?</h2><p class="lede">The rulebook suggests a station count and map area for each game size.</p><div class="fit" id="fit"></div></section>
@@ -17,22 +16,14 @@ table{border-collapse:separate;border-spacing:2px;width:100%}.heat td{height:44p
 <div class="bar"><div class="seg" id="size"><button data-h="30">Small, 30 min</button><button data-h="60">Medium, 60 min</button></div></div><div class="maps" id="maps"></div><p class="lede" style="font-size:13px;margin-top:8px">Water © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p></section>
 <section><h2>What time of day still works?</h2><p class="lede">METRO stations in reach, averaged over four departures in each hour of the published schedule. Darker means more choice.</p>
 <div class="bar"><div class="seg" id="day"></div></div><div class="scroll"><table class="heat" id="heat"></table></div></section>
-<section><h2>How long would a round last?</h2><p class="lede" id="rl"></p><div id="strips"></div></section>
-<section><h2>Will everyone get a turn?</h2><p class="lede">Each person or team hides once. With six people, playing as three pairs keeps it to three turns.</p>
-<div class="bar"><div class="seg" id="turns"></div></div><table class="turns"><thead><tr><th>Hiding period</th><th>Typical day</th><th>Finishes within 10 hours</th></tr></thead><tbody id="tt"></tbody></table><p class="lede" style="margin-top:12px">Starting at Target Field every turn, with 20 minutes added per turn for the final search. That 20 minutes is a guess. Rounds the seekers never finished count as 11 hours.</p></section>
 </main><div id="tip" hidden></div>
 <script src="assets/data.js"></script><script src="assets/map.js"></script><script>
-let H=60,day='Saturday';const N=D.stations.length,hi=()=>H===30?0:1;
-const reach=(h,H)=>h.st.filter(s=>s&&s.a<=H*60),med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],mins=(h,k)=>reach(h,k?60:30).map(s=>s.s[k]).filter(Boolean).map(s=>s[0]);
+let H=60,day='Saturday';const N=D.stations.length;
+const reach=(h,H)=>h.st.filter(s=>s&&s.a<=H*60);
 const area=Math.round(D.border.reduce((t,b)=>t+b.a,0));
-const m60=med(mins(D.hubs[0],1)),r60=reach(D.hubs[0],60).length;
-let turns=3;
-function day3(k,n){const v=D.hubs[0].st.filter(x=>x&&x.a<=(k?3600:1800)).map(x=>x.s[k]?x.s[k][0]:660),add=(k?60:30)+20;let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647,o=[];for(let i=0;i<6000;i++){let t=0;for(let j=0;j<n;j++)t+=add+v[Math.floor(rnd()*v.length)];o.push(t)}o.sort((a,b)=>a-b);return[o[3000],o.filter(x=>x<=600).length/6000]}
-const h1=m=>{const h=Math.round(m/30)/2;return Math.floor(h)+(h%1?'½':'')+' hours'};
-function tt(){$('#turns').innerHTML=[3,4,5,6].map(n=>`<button aria-pressed="${n===turns}" data-n="${n}">${n} turns</button>`).join('');$('#tt').innerHTML=[0,1].map(k=>{const[a,b]=day3(k,turns);return`<tr><td>${k?'60 min (medium)':'30 min (small)'}</td><td>${h1(a)}</td><td>${b<.01?'Almost never':Math.round(b*100)+'%'}</td></tr>`}).join('')}
-$('#turns').onclick=e=>{if(e.target.dataset.n){turns=+e.target.dataset.n;tt()}};tt();
-const d0=day3(0,3),d1=day3(1,3);$('#verdict').textContent='Minneapolis and St. Paul are playable. With three players, use the 30-minute hiding period and expect a long day.';
-$('#why').textContent=`Three turns take about ${h1(d0[0])} that way, against ${h1(d1[0])} with a 60-minute start. In an hour the hider can already reach ${r60} of ${N} stations, so the longer start mostly makes the day longer.`;
+const r60=reach(D.hubs[0],60).length;
+$('#verdict').textContent='Minneapolis and St. Paul give a hider plenty of room.';
+$('#why').textContent=`Leaving Target Field, a hider can reach ${reach(D.hubs[0],30).length} of ${N} METRO stations in 30 minutes, and ${r60} in an hour.`;
 $('#fit').innerHTML=[['METRO stations only',N+' stations','Medium. The rulebook range is 100 to 500.'],['Area inside the borders',area+' sq mi','Only just medium. Small runs 10 to 100, medium 100 to 1,000.'],['Reachable in 30 minutes',reach(D.hubs[0],30).length+' stations','Small. The rulebook range is 30 to 100.']].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span></div>`).join('');
 const maps=D.hubs.map((h,i)=>{const d=document.createElement('div');d.innerHTML='<div class="m"><canvas></canvas></div><b></b><span></span>';$('#maps').append(d);
  const m=new TMap(d.querySelector('canvas'),{pan:false,bus:false,thin:true,bbox:[44.886,-93.335,45.056,-92.998],draw(c,m){for(let k=0;k<h.dots.length;k++)if(h.dots[k]>=0&&h.dots[k]<=H)m.dot(c,D.stops[2*k],D.stops[2*k+1],1.5,'#b3126a');m.dot(c,...h.pos,6,'#1b2a49','#fff',2.5)}});return{d,m,h}});
@@ -41,11 +32,6 @@ function heat(){const hrs=[...Array(18).keys()].map(i=>i+6),lab=h=>((h+11)%12+1)
  $('#heat').innerHTML='<thead><tr><th></th>'+hrs.map(h=>`<th scope="col">${lab(h)}</th>`).join('')+'</tr></thead><tbody>'+D.hubs.map(h=>`<tr><th scope="row">${esc(h.name)}</th>`+D.heat[day][h.name+'|'+H].map((v,i)=>{const f=v[1]/N,a=[[248,228,239],[179,18,106],[84,6,50]],k=f<.6?[a[0],a[1],f/.6]:[a[1],a[2],(f-.6)/.4],c=k[0].map((x,j)=>Math.round(x+(k[1][j]-x)*k[2]));
  return`<td style="background:rgb(${c});color:${f>.36?'#fff':'#1b2a49'}" data-tip="<b>${esc(h.name)}</b><br>${lab(hrs[i])}: ${v[0]} to ${v[2]} stations">${v[1]}</td>`}).join('')+'</tr>').join('')+'</tbody>'}
 $('#heat').onmousemove=e=>tip(e,e.target.dataset.tip);$('#heat').onmouseleave=e=>tip(e);
-function strips(){const max=660,W=900,x=v=>v/max*W;const miss=D.hubs.reduce((a,h)=>a+reach(h,H).filter(s=>!s.s[hi()]).length,0),tot=D.hubs.reduce((a,h)=>a+reach(h,H).length,0);
- $('#rl').textContent=`Each dot is one simulated round: a hider at one station, and a seeker team that asks only radar questions and rides the predicted service. Time runs from the end of the hiding period until seekers enter the zone. The seekers never finished ${miss} of ${tot} rounds, which are not drawn.`;
- $('#strips').innerHTML=D.hubs.map((h,hx)=>{const v=h.st.map((s,i)=>s&&s.a<=H*60&&s.s[hi()]?[s.s[hi()][0],i]:null).filter(Boolean).sort((a,b)=>a[0]-b[0]),m=v[Math.floor(v.length/2)][0],col={};
-  return`<div class="strip"><b>${esc(h.name)}</b><svg viewBox="0 -18 ${W} 92" role="img" aria-label="Median ${dur(m)}">${[0,120,240,360,480,600].map(g=>`<line x1="${x(g)}" x2="${x(g)}" y1="4" y2="60" stroke="#dfe5e8"/>`+(hx===3?`<text x="${x(g)}" y="73" font-size="12" fill="#55617a" text-anchor="${g?'middle':'start'}">${g/60} h</text>`:'')).join('')}${v.map(([q,i])=>{const b=Math.round(x(q)/8),n=col[b]=(col[b]||0)+1;return`<circle cx="${b*8}" cy="${58-n*6}" r="3.2" fill="#b3126a" data-tip="<b>${esc(D.stations[i].n)}</b><br>${dur(q)}"/>`}).join('')}<line x1="${x(m)}" x2="${x(m)}" y1="-14" y2="60" stroke="#1b2a49" stroke-width="2"/><text x="${x(m)+6}" y="-5" font-size="13" font-weight="700" fill="#1b2a49">Median ${dur(m)}</text></svg></div>`}).join('')}
-$('#strips').onmousemove=e=>tip(e,e.target.dataset.tip);$('#strips').onmouseleave=e=>tip(e);
-function all(){document.querySelectorAll('#size button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));$('#day').innerHTML=Object.keys(D.heat).map(d=>`<button aria-pressed="${d===day}">${d}</button>`).join('');maps.forEach(({d,m,h})=>{d.querySelector('b').textContent=h.name;d.querySelector(':scope>span').textContent=reach(h,H).length+' METRO stations';m.draw()});heat();strips()}
+function all(){document.querySelectorAll('#size button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));$('#day').innerHTML=Object.keys(D.heat).map(d=>`<button aria-pressed="${d===day}">${d}</button>`).join('');maps.forEach(({d,m,h})=>{d.querySelector('b').textContent=h.name;d.querySelector(':scope>span').textContent=reach(h,H).length+' METRO stations';m.draw()});heat()}
 $('#size').onclick=e=>{if(e.target.dataset.h){H=+e.target.dataset.h;all()}};$('#day').onclick=e=>{if(e.target.tagName==='BUTTON'){day=e.target.textContent;all()}};all();
 </script></html>
