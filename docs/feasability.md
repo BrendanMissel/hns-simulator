@@ -179,7 +179,7 @@ The rule matters most downtown, where stations are closest together and quarter-
 ## Recommended design
 
 - **Small server.** Polls each agency once and shares the result, so 50 players do not mean 50 times the load. It also hides keys and evens out agency differences.
-- **Trip planner of our own.** Reach is an "everywhere I can get by time T" search over the timetable. It is fast enough to run in the browser.
+- **Trip planner of our own.** Reach is an "everywhere I can get by time T" search over the timetable. It is fast enough to run in the browser, but [ADR 2](adr/0002-stack-and-hosting.md) runs it on the server.
 - **Schedule first, live on top.** Same calculation, with predictions replacing schedule times where they exist.
 - **Start recording live feeds early.** Metro Transit's archive covers schedules, not delays. A few weeks of recordings would let the app say "you make this connection 8 times in 10."
 - **Map:** MapLibre with OpenStreetMap data.
@@ -190,8 +190,9 @@ Check existing work first. [JetLagHideAndSeek](https://github.com/taibeled/JetLa
 
 1. City check and reach map for the Twin Cities, from schedules plus live predictions.
 2. Recorded delays, so travel times show how reliable a connection is.
-3. Madison as a second city, then Atlanta, to test the common interface in ADR 1.
-4. Phone view for use during a real game.
+3. Phone view for use during a real game.
+
+Madison and Atlanta were going to come next, to test the common interface in ADR 1. They are now out of scope, as [ADR 2](adr/0002-stack-and-hosting.md) and the [project plan](project-plan.md) record.
 
 ## Publishing it safely
 
