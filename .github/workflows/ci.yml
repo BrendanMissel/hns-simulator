@@ -80,9 +80,11 @@ jobs:
       - name: Start the stack
         run: docker compose up --detach --wait --wait-timeout 180
 
-      - name: Check the page and the API
+      - name: Check the pages and the API
         run: |
-          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep '<div id="root">'
+          for path in / /reach-map /on-the-go /about; do
+            curl --fail --silent --show-error "http://127.0.0.1:8080$path" | grep '<div id="root">'
+          done
           curl --fail --silent --show-error http://127.0.0.1:8080/api/ready | grep '"ready"'
 
       - name: Check nothing of ours runs as root

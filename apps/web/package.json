@@ -12,7 +12,8 @@
   "dependencies": {
     "@hns/core": "workspace:*",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
   },
   "devDependencies": {
     "@testing-library/react": "catalog:",

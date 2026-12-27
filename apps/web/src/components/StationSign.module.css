@@ -14,3 +14,27 @@
   color: #cdd6e8;
   margin-top: 4px;
 }
+
+.large {
+  padding: 30px 32px 24px;
+}
+
+.large h1 {
+  font-size: clamp(30px, 4.6vw, 52px);
+}
+
+.large p {
+  font-size: 18px;
+  max-width: 62ch;
+  margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+  .large {
+    padding: 22px 18px 18px;
+  }
+
+  .large p {
+    font-size: 16px;
+  }
+}

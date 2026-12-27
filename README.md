@@ -110,7 +110,7 @@ If npm cannot be reached, CI skips the vulnerability check rather than failing.
 
 ## Checks on pull requests
 
-Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, migration check, test and build. It starts Postgres for the tests with `pnpm db:start`, the same way you do. A second job builds the Docker images, starts the whole stack, and checks that the page and `/api/ready` answer.
+Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, migration check, test and build. It starts Postgres for the tests with `pnpm db:start`, the same way you do. A second job builds the Docker images, starts the whole stack, and checks that every page and `/api/ready` answer.
 
 A failed check does not block merging until the repo owner makes it required. This is done once, after CI has run at least once:
 

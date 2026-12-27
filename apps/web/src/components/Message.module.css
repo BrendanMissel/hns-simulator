@@ -1,0 +1,18 @@
+.message {
+  padding: var(--message-padding, 24px 20px);
+  max-width: 560px;
+}
+
+.message h2 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.message p {
+  color: var(--soft);
+}
+
+.message button {
+  min-height: 44px;
+  margin-top: 16px;
+}

@@ -1,0 +1,27 @@
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px;
+  --message-padding: 32px 0;
+}
+
+.text {
+  max-width: 68ch;
+  margin-top: 32px;
+}
+
+.text h2 {
+  font-size: 22px;
+  margin: 28px 0 6px;
+}
+
+.text a {
+  color: inherit;
+}
+
+@media (max-width: 800px) {
+  .page {
+    padding: 14px;
+    --message-padding: 24px 4px;
+  }
+}
