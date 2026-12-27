@@ -1,9 +1,7 @@
-import { makeId } from '@hns/core';
+import { makeId, twinCities } from '@hns/core';
 
 /** Settings for the Twin Cities. Feeds, borders and station corrections come later. */
 export const msp = {
-  id: 'msp',
-  name: 'Twin Cities',
-  timeZone: 'America/Chicago',
-  blueLineId: makeId('msp', '901'),
+  ...twinCities,
+  blueLineId: makeId(twinCities.id, '901'),
 };

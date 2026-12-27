@@ -1,4 +1,4 @@
-# Twin Cities hider app
+# Transit Hideout Helper
 
 An unofficial planning tool for transit hide and seek games. It shows how far a hider can get by bus and train before time runs out.
 

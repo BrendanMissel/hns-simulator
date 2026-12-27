@@ -1,4 +1,4 @@
-# Project plan: Twin Cities hider app
+# Project plan: Transit Hideout Helper
 
 Built from the [feasibility doc](feasability.md), [ADR 1](adr/0001-common-transit-interface.md) and the [mockups](../mockups/index.html). GitHub issues hold the detail and current status. This page explains how they fit together.
 
