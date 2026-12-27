@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
     "build": "pnpm -r run build",
-    "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --no-sort run typecheck",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",

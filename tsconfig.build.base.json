@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "customConditions": [],
+    "noEmit": false,
+    "rootDir": "${configDir}/src",
+    "outDir": "${configDir}/dist",
+    "declaration": true,
+    "sourceMap": true
+  },
+  "include": ["${configDir}/src"],
+  "exclude": ["${configDir}/src/**/*.test.ts", "${configDir}/src/**/*.testing.ts"]
+}

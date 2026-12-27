@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { migrateDatabase, migrationsFolder } from './migrate.ts';
-import { createEmptyDatabase } from './testing.ts';
+import { createEmptyDatabase, type EmptyDatabase } from './testing.ts';
 
-let database: Awaited<ReturnType<typeof createEmptyDatabase>>;
+let database: EmptyDatabase;
 let folder: string;
 
 beforeEach(async () => {

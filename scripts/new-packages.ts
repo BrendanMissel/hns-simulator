@@ -1,5 +1,5 @@
-export const minWeeklyDownloads = 50_000;
-export const minAgeDays = 90;
+const minWeeklyDownloads = 50_000;
+const minAgeDays = 90;
 
 export interface PackageFacts {
   weeklyDownloads: number;
