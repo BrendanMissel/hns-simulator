@@ -77,6 +77,11 @@ test('leaves nothing behind when a migration fails', async () => {
   expect(await history()).toEqual([]);
 });
 
+test('rejects when the connection is lost during a migration', async () => {
+  await writeMigrations('select pg_terminate_backend(pg_backend_pid());');
+  await expect(migrateDatabase(database.url, folder)).rejects.toThrow();
+});
+
 test('the committed migrations are in time order, or Drizzle would skip some', async () => {
   const journal = JSON.parse(
     await readFile(join(migrationsFolder, 'meta/_journal.json'), 'utf8'),

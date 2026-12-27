@@ -1,7 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { directPackages, findProblems, isFromRegistry, type PackageFacts } from './new-packages.ts';
+import {
+  directPackages,
+  findProblems,
+  isFromRegistry,
+  packagesToCheck,
+  type PackageFacts,
+} from './new-packages.ts';
 
 const exceptions: Record<string, string> = {};
 
@@ -34,7 +40,7 @@ async function lookUp(name: string): Promise<PackageFacts> {
 const base = git('merge-base', process.argv[2] ?? 'origin/main', 'HEAD');
 const before = directPackages(git('show', `${base}:${lockfile}`));
 const after = directPackages(readFileSync(lockfile, 'utf8'));
-const added = [...after].filter(([name]) => !before.has(name));
+const added = packagesToCheck(before, after);
 
 if (added.length === 0) console.log('No new packages.');
 

@@ -11,6 +11,7 @@ export async function migrateDatabase(url: string, folder = migrationsFolder): P
     connectionTimeoutMillis: 10_000,
     lock_timeout: 10_000,
   });
+  client.on('error', () => {});
   try {
     await client.connect();
     await migrate(drizzle({ client }), { migrationsFolder: folder });

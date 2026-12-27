@@ -7,7 +7,8 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
   exit 2
 fi
 
-base=$1
+cd "$(git rev-parse --show-toplevel)"
+base=$(git merge-base "$1" "${2:-HEAD}")
 cap=${SLICE_CAP:-1000}
 
 excludes=(
@@ -18,7 +19,7 @@ excludes=(
 )
 
 if [[ $# -eq 2 ]]; then
-  numstat=$(git diff --numstat "$base...$2" -- . "${excludes[@]}")
+  numstat=$(git diff --numstat "$base" "$2" -- . "${excludes[@]}")
 else
   tmp_index=$(mktemp)
   trap 'rm -f "$tmp_index"' EXIT

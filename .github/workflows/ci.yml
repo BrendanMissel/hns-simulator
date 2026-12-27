@@ -66,8 +66,8 @@ jobs:
 
       - name: Check migrations match the tables
         run: |
-          pnpm db:generate
-          test -z "$(git status --porcelain packages/db/migrations)"
+          pnpm db:generate 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          grep -q 'nothing to migrate' "$RUNNER_TEMP/generate.log"
 
       - name: Test
         run: pnpm test

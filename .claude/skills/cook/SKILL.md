@@ -18,7 +18,7 @@ Never merge the PR. Review and merge belong to the person.
 1. If the first argument isn't an issue number (a bare `73` or `#73`), stop and ask for one. If a base branch was given, check it exists with `git ls-remote --exit-code --heads origin <BASE>`; if it doesn't, stop and ask.
 2. `git status --porcelain`: if the working tree has uncommitted changes, stop and ask. They are someone's work, and cooking on top of them would mix it into the PR.
 3. Read the issue: `gh issue view <N> --json number,title,body,state,labels,comments`. Comments often settle questions the body left open, so read them too. If the issue is closed, stop and ask. Also stop and ask if an issue under `**Depends on:**` is still open, or if it has the `needs-mockups` label and no approved mockup is linked in the issue or its comments.
-4. Look for work already under way: `gh pr list --state open --search "<N> in:body"` and `git branch -a --list "*-<N>"`. If a PR or branch exists, stop and ask whether to continue on it or start fresh.
+4. Look for work already under way: `gh pr list --state open --search "<N> in:body"` and `git branch -a --list "*-<N>" "*-<N>-*"`. If a PR or branch exists, stop and ask whether to continue on it or start fresh.
 5. `export GH_STACK_NO_UPDATE_NOTIFIER=1`, and make sure the stack extension is there: `gh extension list | grep -q gh-stack || gh extension install github/gh-stack`.
 6. `git fetch origin <BASE>`, then branch from `origin/<BASE>` (with `--no-track`, so a later `git push -u origin HEAD` doesn't push to `<BASE>`) as `<short-kebab-summary>-<N>` (e.g. `departure-tables-24`).
 
@@ -57,7 +57,7 @@ pnpm test
 pnpm build
 ```
 
-If the tables changed, also run `pnpm db:generate` and check it writes nothing new. `pnpm format` fixes formatting.
+If the tables changed, also run `pnpm db:generate` and check it says there is nothing to migrate. If it fails to ask a question because there is no terminal, it still exits 0. `pnpm format` fixes formatting.
 
 Run these again after each later step that changes code. Don't commit a red build: fix it. If you can't get it green after a real effort, stop and report the failure with its output rather than pushing broken work.
 

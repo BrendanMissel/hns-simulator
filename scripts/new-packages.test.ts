@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { directPackages, findProblems, isFromRegistry } from './new-packages.ts';
+import { directPackages, findProblems, isFromRegistry, packagesToCheck } from './new-packages.ts';
 
 const now = new Date('2026-12-27T00:00:00Z');
 const old = new Date('2020-01-01T00:00:00Z');
@@ -58,6 +58,38 @@ test('reads the real lockfile', () => {
   const packages = directPackages(lockfile);
   expect([...packages.keys()]).toEqual(expect.arrayContaining(['fastify', 'react', 'vitest']));
   expect([...packages.values()].every(isFromRegistry)).toBe(true);
+});
+
+const gitVersion = 'https://codeload.github.com/someone/thing/tar.gz/abc123';
+
+test('keeps the version from outside the registry when packages differ', () => {
+  const use = (folder: string, version: string) =>
+    `  ${folder}:\n    dependencies:\n      thing:\n        version: ${version}\n`;
+  for (const versions of [
+    [gitVersion, '1.0.0'],
+    ['1.0.0', gitVersion],
+  ]) {
+    const uses = versions.map((version, index) => use(`packages/${index}`, version));
+    expect(directPackages(`importers:\n${uses.join('')}`).get('thing')).toBe(gitVersion);
+  }
+});
+
+test('checks new packages, and known ones that leave the registry', () => {
+  const before = new Map([
+    ['updated', '1.0.0'],
+    ['moved', '1.0.0'],
+    ['already-moved', gitVersion],
+  ]);
+  const after = new Map([
+    ['updated', '2.0.0'],
+    ['moved', gitVersion],
+    ['already-moved', gitVersion],
+    ['added', '1.0.0'],
+  ]);
+  expect(packagesToCheck(before, after)).toEqual([
+    ['moved', gitVersion],
+    ['added', '1.0.0'],
+  ]);
 });
 
 test('fails if it cannot read the lockfile', () => {
