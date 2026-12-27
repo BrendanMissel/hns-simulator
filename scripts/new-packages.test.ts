@@ -65,7 +65,7 @@ test('fails if it cannot read the lockfile', () => {
 });
 
 test('accepts a package exactly at the limits', () => {
-  const created = new Date('2026-09-28T00:00:00Z'); // 90 days before
+  const created = new Date('2026-09-28T00:00:00Z');
   expect(findProblems({ weeklyDownloads: 50_000, created }, now)).toEqual([]);
 });
 

@@ -1,18 +1,8 @@
-// Checks packages that this branch adds. See "Adding a package" in the README.
-//
-//   pnpm check:new-packages            compares with origin/main
-//   pnpm check:new-packages <commit>   compares with another commit
-//
-// Uses nothing but Node, so CI can run it before installing anything.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { directPackages, findProblems, isFromRegistry, type PackageFacts } from './new-packages.ts';
 
-/**
- * Packages allowed in despite the limits. Use the exact version, and say why:
- *   'some-package@1.2.3': 'New, but written by the Fastify team',
- */
 const exceptions: Record<string, string> = {};
 
 const lockfile = 'pnpm-lock.yaml';
@@ -38,7 +28,6 @@ async function lookUp(name: string): Promise<PackageFacts> {
     fetchJson(`https://api.npmjs.org/downloads/point/last-week/${name}`),
   ])) as [{ time: { created: string } } | undefined, { downloads: number } | undefined];
   if (!info) throw new Error(`${name} is not on npm`);
-  // npm has no count for a package until about a day after it is first published.
   return { weeklyDownloads: downloads?.downloads ?? 0, created: new Date(info.time.created) };
 }
 

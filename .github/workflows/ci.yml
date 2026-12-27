@@ -39,7 +39,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The commit before this one too, so the next check can tell which packages are new.
           fetch-depth: 2
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -49,12 +48,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      # Before installing. On a pull request, HEAD is a merge and HEAD^1 is the branch it goes into.
       - name: Check new packages
         if: github.event_name == 'pull_request'
         run: node scripts/check-new-packages.ts HEAD^1
 
-      # Also applies the limits in pnpm-workspace.yaml to everything in the lockfile.
       - name: Install
         run: pnpm install --frozen-lockfile
 

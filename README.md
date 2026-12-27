@@ -48,12 +48,12 @@ Packages from npm have to pass these limits:
 | It has at least 50,000 downloads a week                              | Packages we add ourselves | `pnpm check:new-packages`                                                   |
 | It was first published at least 90 days ago                          | Packages we add ourselves | `pnpm check:new-packages`                                                   |
 
-If a package is blocked, first look for an older version or a better-known package. If it is still needed, such as an urgent security fix, add an exception for that exact version, with a comment that says why:
+If a package is blocked, first look for an older version or a better-known package. If it is still needed, such as an urgent security fix, add an exception for that exact version, and say why in the pull request:
 
 - **Version age:** `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`
 - **Publishing trust:** `trustPolicyExclude` in `pnpm-workspace.yaml`
 - **Install scripts:** `allowBuilds` in `pnpm-workspace.yaml`
-- **Downloads and package age:** `exceptions` in `scripts/check-new-packages.ts`
+- **Downloads and package age:** `exceptions` in `scripts/check-new-packages.ts`, as `'some-package@1.2.3': 'reason'`
 
 If npm cannot be reached, CI skips the vulnerability check rather than failing.
 
