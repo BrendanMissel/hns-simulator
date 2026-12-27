@@ -33,6 +33,17 @@ Run these from the root.
 
 Tests and type checks do not need a build first.
 
+## Checks on pull requests
+
+Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): install, lint, type check, test and build. It starts an empty Postgres 18 database for tests, with its address in `DATABASE_URL`.
+
+A failed check does not block merging until the repo owner makes it required. This is done once, after CI has run at least once:
+
+1. On GitHub, open **Settings → Rules → Rulesets** and choose the `main` ruleset.
+2. Turn on **Require status checks to pass**.
+3. Choose **Add checks**, search for `check`, and pick the one from GitHub Actions.
+4. Save changes.
+
 ## Layout
 
 | Folder             | What it holds                                                                                         |
