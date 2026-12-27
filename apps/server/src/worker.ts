@@ -1,3 +1,8 @@
 import { msp } from '@hns/transit';
+import { createLogger } from './logger.ts';
+import { readSettingsOrExit, sharedSettings } from './settings.ts';
 
-console.log(`Worker for ${msp.name}: no jobs yet`);
+const settings = readSettingsOrExit(sharedSettings);
+const logger = createLogger(settings.LOG_LEVEL);
+
+logger.info({ city: msp.name }, 'worker has no jobs yet');

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --conditions=hns-source src/api.ts",
-    "dev:worker": "node --watch --conditions=hns-source src/worker.ts",
+    "dev": "node --watch --env-file-if-exists=.env --conditions=hns-source src/api.ts",
+    "dev:worker": "node --watch --env-file-if-exists=.env --conditions=hns-source src/worker.ts",
     "start:api": "node dist/api.js",
     "start:worker": "node dist/worker.js",
     "build": "tsc -p tsconfig.build.json",
@@ -15,7 +15,9 @@
     "@hns/core": "workspace:*",
     "@hns/db": "workspace:*",
     "@hns/transit": "workspace:*",
-    "fastify": "catalog:"
+    "fastify": "catalog:",
+    "pino": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:"
