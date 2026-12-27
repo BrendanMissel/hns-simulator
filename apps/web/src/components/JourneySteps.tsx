@@ -23,8 +23,8 @@ export function JourneySteps({ steps, timeZone }: Props) {
   );
   return (
     <ol className={styles.steps}>
-      {shown.map(({ route, to, depart, arrive }) => (
-        <li key={depart}>
+      {shown.map(({ route, to, depart, arrive }, index) => (
+        <li key={index}>
           <span className={styles.time}>{clockWithoutPeriod(depart, timeZone)}</span>
           {route === 'walk' ? <WalkBadge /> : <RouteBadge route={route} />}
           <span>
