@@ -188,7 +188,7 @@ Check existing work first. [JetLagHideAndSeek](https://github.com/taibeled/JetLa
 
 ### Suggested order
 
-1. City check and reach map for the Twin Cities, from schedules plus live predictions.
+1. Reach map for the Twin Cities, from schedules plus live predictions.
 2. Recorded delays, so travel times show how reliable a connection is.
 3. Phone view for use during a real game.
 
@@ -221,11 +221,10 @@ The [US Copyright Office](https://www.copyright.gov/register/tx-games.html) says
 
 ## Mockups
 
-Open [mockups/index.html](../mockups/index.html). All three use the same real snapshot, and nothing updates live.
+Open [mockups/index.html](../mockups/index.html). Both mockups below use the same real snapshot, and nothing updates live.
 
 | Mockup | Question it answers |
 |---|---|
-| [City check](../mockups/2-city-check.html) | Is this city worth a trip? |
 | [Reach map](../mockups/1-reach-map.html) | Where could I hide? |
 | [Hider on the go](../mockups/4-phone.html) | What can I still reach from here? |
 

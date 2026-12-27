@@ -11,7 +11,7 @@ Built from the [feasibility doc](feasability.md), [ADR 1](adr/0001-common-transi
 | Access | Cloudflare Tunnel, no open router ports |
 | Reach calculation | On the server. The browser sends a starting point and gets the results back |
 | Accounts and games | None. No sign-in, no saved games, no sharing. Each page is just for whoever has it open |
-| Scope | Twin Cities only: city check, reach map, recorded delays, phone view |
+| Scope | Twin Cities only: reach map, recorded delays, phone view |
 
 **Left out:** Madison, Atlanta, MVTA, public launch work, accounts, games, shared links, and anything for seekers. The ADR 1 interface is still built, so more cities can follow.
 
@@ -19,7 +19,7 @@ Built from the [feasibility doc](feasability.md), [ADR 1](adr/0001-common-transi
 
 1. **The server stores nothing about players.** Starting point, time left and hiding place are kept in that browser. The starting point is sent to calculate reach, but never saved or logged.
 2. **Anyone with the web address can open the app**, since there is no sign-in. Rate limits protect the server.
-3. **Postgres stays**, for schedule versions, City check results and recorded delays.
+3. **Postgres stays**, for schedule versions and recorded delays.
 4. **Recording live delays starts in milestone 3**, well before anything uses it. Metro Transit's archive has no past delays, so waiting would lose weeks of data.
 5. **The phone view is a website that can be added to the home screen**, not an app store app.
 6. **Deploys are pulled by the server.** GitHub builds the images and the server fetches them. A self-hosted GitHub runner is unsafe on a public repo.
@@ -27,7 +27,7 @@ Built from the [feasibility doc](feasability.md), [ADR 1](adr/0001-common-transi
 ## How it fits together
 
 ```
-apps/web          React app: City check, Reach map, Phone view
+apps/web          React app: Reach map, Phone view
 apps/server       Two processes: api (HTTP) and worker (imports, polling, nightly stats)
 packages/core     ADR 1 types shared by browser and server, and the reach engine (server only)
 packages/transit  Schedule and live adapters, plus city settings for "msp"
@@ -36,7 +36,7 @@ packages/db       Postgres tables, migrations and queries
 
 - Reach is computed **on the server**, which keeps the timetable and live predictions in memory. The feasibility doc suggested the browser, and [ADR 2](adr/0002-stack-and-hosting.md) records the change.
 - One response covers every "if you leave in N minutes" choice, so the phone slider needs no further requests and the last result still works without signal.
-- Processed timetables are files on a disk volume. Postgres holds their versions, City check results and delays.
+- Processed timetables are files on a disk volume. Postgres holds their versions and delays.
 - Station corrections live in a reviewed file in git, not in the database.
 
 **Reused from the mockups:** colors, type and components in `mockups/src/assets/base.css`, the Overpass fonts, and the `legsHTML`, `bullet`, `cleanStop` and `slice` logic in `mockups/src/assets/map.js`.
@@ -69,7 +69,7 @@ packages/db       Postgres tables, migrations and queries
 | [#11](https://github.com/BrendanMissel/hns-simulator/issues/11) | Implement the ADR 1 types, with checks on incoming data | backend |  | [#3](https://github.com/BrendanMissel/hns-simulator/issues/3) |
 | [#12](https://github.com/BrendanMissel/hns-simulator/issues/12) | Read GTFS schedules: both calendar styles, trips past midnight, clock changes | backend |  | [#11](https://github.com/BrendanMissel/hns-simulator/issues/11) |
 | [#13](https://github.com/BrendanMissel/hns-simulator/issues/13) | Build METRO stations from borders, distance and manual corrections | backend |  | [#12](https://github.com/BrendanMissel/hns-simulator/issues/12) |
-| [#14](https://github.com/BrendanMissel/hns-simulator/issues/14) | Add tables for schedule versions, stations and City check results | database |  | [#6](https://github.com/BrendanMissel/hns-simulator/issues/6), [#11](https://github.com/BrendanMissel/hns-simulator/issues/11) |
+| [#14](https://github.com/BrendanMissel/hns-simulator/issues/14) | Add tables for schedule versions and stations | database |  | [#6](https://github.com/BrendanMissel/hns-simulator/issues/6), [#11](https://github.com/BrendanMissel/hns-simulator/issues/11) |
 | [#15](https://github.com/BrendanMissel/hns-simulator/issues/15) | Import current and next schedules, and flag station changes | backend |  | [#13](https://github.com/BrendanMissel/hns-simulator/issues/13), [#14](https://github.com/BrendanMissel/hns-simulator/issues/14) |
 | [#16](https://github.com/BrendanMissel/hns-simulator/issues/16) | Build a timetable file per service day that the reach engine can load quickly | backend |  | [#15](https://github.com/BrendanMissel/hns-simulator/issues/15) |
 | [#17](https://github.com/BrendanMissel/hns-simulator/issues/17) | Host our own OpenStreetMap basemap for the metro area | infra |  | [#7](https://github.com/BrendanMissel/hns-simulator/issues/7) |
@@ -94,13 +94,11 @@ packages/db       Postgres tables, migrations and queries
 
 ### 4. Planning release
 
-*Done when: the group can use City check and Reach map to plan a game.*
+*Done when: the group can use the Reach map to plan a game.*
 
 | Issue | Title | Tech | Mockup needed | Depends on |
 |---|---|---|---|---|
-| [#29](https://github.com/BrendanMissel/hns-simulator/issues/29) | Compute City check results after each import | backend |  | [#15](https://github.com/BrendanMissel/hns-simulator/issues/15), [#18](https://github.com/BrendanMissel/hns-simulator/issues/18), [#20](https://github.com/BrendanMissel/hns-simulator/issues/20) |
 | [#30](https://github.com/BrendanMissel/hns-simulator/issues/30) | Build the shared map: basemap, METRO lines, borders, stations | frontend |  | [#10](https://github.com/BrendanMissel/hns-simulator/issues/10), [#16](https://github.com/BrendanMissel/hns-simulator/issues/16), [#17](https://github.com/BrendanMissel/hns-simulator/issues/17) |
-| [#31](https://github.com/BrendanMissel/hns-simulator/issues/31) | Build the City check page | frontend |  | [#10](https://github.com/BrendanMissel/hns-simulator/issues/10), [#29](https://github.com/BrendanMissel/hns-simulator/issues/29), [#30](https://github.com/BrendanMissel/hns-simulator/issues/30) |
 | [#32](https://github.com/BrendanMissel/hns-simulator/issues/32) | Fetch and save reach results, ignoring replies that arrive too late | frontend |  | [#10](https://github.com/BrendanMissel/hns-simulator/issues/10), [#28](https://github.com/BrendanMissel/hns-simulator/issues/28) |
 | [#33](https://github.com/BrendanMissel/hns-simulator/issues/33) | Build the Reach map with its timeline and playback | frontend |  | [#30](https://github.com/BrendanMissel/hns-simulator/issues/30), [#32](https://github.com/BrendanMissel/hns-simulator/issues/32) |
 | [#34](https://github.com/BrendanMissel/hns-simulator/issues/34) | Build the hiding place list and details | frontend |  | [#33](https://github.com/BrendanMissel/hns-simulator/issues/33) |
@@ -108,7 +106,7 @@ packages/db       Postgres tables, migrations and queries
 | [#36](https://github.com/BrendanMissel/hns-simulator/issues/36) | Show live, schedule-only and out-of-date data, plus service alerts | frontend | Yes | [#22](https://github.com/BrendanMissel/hns-simulator/issues/22), [#33](https://github.com/BrendanMissel/hns-simulator/issues/33) |
 | [#37](https://github.com/BrendanMissel/hns-simulator/issues/37) | Show moving vehicles on the Reach map | frontend |  | [#16](https://github.com/BrendanMissel/hns-simulator/issues/16), [#22](https://github.com/BrendanMissel/hns-simulator/issues/22), [#33](https://github.com/BrendanMissel/hns-simulator/issues/33) |
 | [#38](https://github.com/BrendanMissel/hns-simulator/issues/38) | Add the About page: credits, data sources, unofficial notice | frontend |  | [#10](https://github.com/BrendanMissel/hns-simulator/issues/10) |
-| [#39](https://github.com/BrendanMissel/hns-simulator/issues/39) | Test the planning pages end to end, including phones and keyboard use | frontend |  | [#31](https://github.com/BrendanMissel/hns-simulator/issues/31), [#34](https://github.com/BrendanMissel/hns-simulator/issues/34), [#35](https://github.com/BrendanMissel/hns-simulator/issues/35), [#36](https://github.com/BrendanMissel/hns-simulator/issues/36) |
+| [#39](https://github.com/BrendanMissel/hns-simulator/issues/39) | Test the planning pages end to end, including phones and keyboard use | frontend |  | [#34](https://github.com/BrendanMissel/hns-simulator/issues/34), [#35](https://github.com/BrendanMissel/hns-simulator/issues/35), [#36](https://github.com/BrendanMissel/hns-simulator/issues/36) |
 
 ### 5. Recorded delays
 
