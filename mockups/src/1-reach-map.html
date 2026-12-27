@@ -22,7 +22,7 @@ aside{grid-row:1/3;display:flex;flex-direction:column;border-right:1.5px solid v
 <aside>
  <div class="sign"><h1 id="count"></h1><p id="sub"></p></div>
  <div class="ctl"><select id="hub" aria-label="Starting point"></select><div class="seg" id="size"><button data-h="30">Small, 30 min</button><button data-h="60">Medium, 60</button></div></div>
- <div class="head" id="head"><span>Hiding places</span><label>Sort by <select id="sort"><option value="hold">longest hold</option><option value="spare">most time to spare</option><option value="quiet">fewest departures</option></select></label></div>
+ <div class="head" id="head"><span>Travel time</span><label>Sort by <select id="sort"><option value="far">longest trip</option><option value="near">shortest trip</option><option value="name">name</option></select></label></div>
  <div id="list"></div><div id="detail" hidden></div>
 </aside>
 <main id="map"><canvas aria-label="Map of reachable stations"></canvas><div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div><span class="osm">Water © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, transit data Metro Transit</span></main>
@@ -30,7 +30,7 @@ aside{grid-row:1/3;display:flex;flex-direction:column;border-right:1.5px solid v
 <div id="tip" hidden></div>
 <script src="assets/data.js"></script><script src="assets/map.js"></script><script>
 let hub=0,H=60,t=3600,sel=null,raf=0;const B=['#6b0a41','#b3126a','#dc6ca6','#efb1ce'];
-const band=a=>B[Math.min(3,Math.floor(a/(H*60/4+.01)))];const ok=i=>{const s=D.hubs[hub].st[i];return s&&s.a<=H*60?s:null};const hi=()=>H===30?0:1;
+const band=a=>B[Math.min(3,Math.floor(a/(H*60/4+.01)))];const ok=i=>{const s=D.hubs[hub].st[i];return s&&s.a<=H*60?s:null};const trip=o=>Math.round(o.a/60);
 $('#hub').innerHTML=D.hubs.map((h,i)=>`<option value="${i}">Start at ${esc(h.name)}</option>`).join('');
 const M=new TMap($('canvas'),{draw(c,m){const h=D.hubs[hub];
   for(let i=0;i<h.dots.length;i++){const a=h.dots[i];if(a<0||a*60>t||a>H)continue;m.dot(c,D.stops[2*i],D.stops[2*i+1],Math.min(4,1.5+m.k*.45),band(a*60))}
@@ -40,12 +40,12 @@ const M=new TMap($('canvas'),{draw(c,m){const h=D.hubs[hub];
   m.dot(c,...h.pos,8,'#1b2a49','#fff',3);m.label(c,...h.pos,'Start',{dy:16})},
  click(x,y){const i=M.nearest(x,y);if(i!=null&&ok(i))pick(i)},
  hover(x,y,e){const i=x<0?null:M.nearest(x,y,12),T=$('#tip');T.hidden=i==null;if(i!=null){const o=ok(i);T.innerHTML=`<b>${esc(D.stations[i].n)}</b><br>${o?'Arrive '+clock(o.a):'Out of reach in '+H+' min'}`;T.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';T.style.top=e.clientY+14+'px'}}});
-function head(){const n=D.stations.filter((_,i)=>ok(i)&&ok(i).a<=t).length;$('#count').textContent=`${n} of ${D.stations.length} METRO stations`;$('#sub').textContent=`in the two cities, within reach by ${clock(t)}, leaving ${clock(0)} on live predictions. Hold times come from a simple simulated seeker.`;$('#now').textContent=clock(t);$('#t').value=t}
+function head(){const n=D.stations.filter((_,i)=>ok(i)&&ok(i).a<=t).length;$('#count').textContent=`${n} of ${D.stations.length} METRO stations`;$('#sub').textContent=`in the two cities, within reach by ${clock(t)}, leaving ${clock(0)} on live predictions.`;$('#now').textContent=clock(t);$('#t').value=t}
 function list(){const k=$('#sort').value,v=D.stations.map((s,i)=>({s,i,o:ok(i)})).filter(x=>x.o);
-  const hold=x=>x.o.s[hi()]?x.o.s[hi()][0]:-1;v.sort((a,b)=>k==='hold'?hold(b)-hold(a):k==='spare'?a.o.a-b.o.a:a.s.d-b.s.d);
-  $('#list').innerHTML=v.map(({s,i,o})=>`<button class="row" data-i="${i}"><b>${esc(s.n)}</b><span class="n">${k==='hold'?(o.s[hi()]?dur(o.s[hi()][0]):'Not found'):k==='spare'?Math.floor(H-o.a/60)+' min':s.d+' per hour'}</span><span>${s.r.map(bullet).join(' ')}</span><span class="r">Arrive ${clock(o.a)}</span></button>`).join('')}
-function pick(i){sel=i;const s=D.stations[i],o=ok(i),r=o.s[hi()];$('#list').hidden=$('#head').hidden=true;const d=$('#detail');d.hidden=false;
-  d.innerHTML=`<button class="txt" id="x">All hiding places</button><h2>${esc(s.n)}</h2><div>${s.r.map(bullet).join(' ')}</div><div class="facts"><div><b>${Math.floor(H-o.a/60)} min</b><span>to spare when you arrive</span></div><div><b>${r?dur(r[0]):'Not found'}</b><span>until seekers reach your zone${r?', after '+r[1]+' questions':' in this simulation'}</span></div><div><b>${s.d} per hour</b><span>departures seekers could use</span></div><div><b>${o.k[hi()]==null?'Over 3 h':dur(o.k[hi()])}</b><span>direct trip if seekers guess right away</span></div></div>${legsHTML(o.p)}`;
+  v.sort((a,b)=>k==='name'?a.s.n.localeCompare(b.s.n):(a.o.a-b.o.a)*(k==='far'?-1:1));
+  $('#list').innerHTML=v.map(({s,i,o})=>`<button class="row" data-i="${i}"><b>${esc(s.n)}</b><span class="n">${trip(o)} min</span><span>${s.r.map(bullet).join(' ')}</span><span class="r">Arrive ${clock(o.a)}</span></button>`).join('')}
+function pick(i){sel=i;const s=D.stations[i],o=ok(i);$('#list').hidden=$('#head').hidden=true;const d=$('#detail');d.hidden=false;
+  d.innerHTML=`<button class="txt" id="x">All hiding places</button><h2>${esc(s.n)}</h2><div>${s.r.map(bullet).join(' ')}</div><div class="facts"><div><b>${trip(o)} min</b><span>travel time from ${esc(D.hubs[hub].name)}, including waiting</span></div><div><b>${Math.floor(H-o.a/60)} min</b><span>to spare when you arrive</span></div><div><b>${Math.max(0,o.p.filter(l=>l[0]!=='walk').length-1)}</b><span>changes along the way</span></div><div><b>${s.d} per hour</b><span>departures from this station</span></div></div>${legsHTML(o.p)}`;
   $('#x').onclick=()=>{unpick();M.draw()};M.draw()}
 function unpick(){sel=null;$('#detail').hidden=true;$('#list').hidden=$('#head').hidden=false}
 function all(){cancelAnimationFrame(raf);raf=0;$('#play').textContent=H===60?'Play the hour':'Play 30 min';unpick();t=H*60;$('#t').max=t;document.querySelectorAll('#size button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));

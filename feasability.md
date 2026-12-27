@@ -8,7 +8,7 @@ Tested against live feeds on Saturday, December 26, 2026, around 12:15 pm.
 
 Three findings should shape the app:
 
-1. **Minneapolis and St. Paul are playable, on the line between small and medium.** Inside the two city borders there are 147 METRO stations in 113 square miles. The rulebook suggests 100 to 500 stations and 100 to 1,000 square miles for medium. With three players, the small game's 30-minute hiding period suits this map better.
+1. **Minneapolis and St. Paul are playable, on the line between small and medium.** Inside the two city borders there are 147 METRO stations in 113 square miles. The rulebook suggests 100 to 500 stations and 100 to 1,000 square miles for medium. A 30-minute hiding period from Target Field reaches about 70 of them, a 60-minute one nearly all.
 2. **Live data only helps for about the next hour.** Beyond that, agencies have not published predictions yet. Planning a future game has to run on schedules, ideally with typical delays added.
 3. **Where trains are now is not the useful part.** Arrival predictions decide how far a hider gets. Vehicle positions mostly make the map feel alive.
 
@@ -48,7 +48,7 @@ METRO stations reachable inside the borders, out of 147. Average, with the lowes
 | Stadium Village (UMN) | 52 (32 to 73) | 145 (128 to 147) |
 | Union Depot (St Paul) | 29 (23 to 38) | 112 (93 to 130) |
 
-From three of the four starting points, an hour reaches essentially the whole map. That gives seekers no clue from travel time alone, and gives the hider full choice. Thirty minutes makes the hider commit to a direction.
+From three of the four starting points, an hour reaches essentially the whole map. Thirty minutes makes the hider commit to a direction.
 
 Late evening shrinks: from Union Depot, 60-minute reach averages 113 stations at noon and 80 after 11 pm.
 
@@ -62,41 +62,6 @@ How far ahead predictions exist:
 |---|---|
 | 0 to 60 minutes | 360 of 376 (96%) |
 | 60 to 120 minutes | 32 of 373 (9%) |
-
-## How long would a round take?
-
-Times run from the end of the hiding period until seekers enter the zone.
-
-| Starting point | Small game, median | Medium game, median | Medium, slowest tenth |
-|---|---|---|---|
-| Target Field | 1 h 48 min | 2 h 55 min | over 5 h 55 min |
-| Lake St / Midtown | 1 h 40 min | 2 h 51 min | over 4 h 56 min |
-| Stadium Village | 1 h 27 min | 2 h 54 min | over 4 h 42 min |
-| Union Depot | 1 h 17 min | 2 h 47 min | over 5 h |
-
-### What the simulated seekers do
-
-1. Start with every station the hider could have reached in the hiding period.
-2. Ask the distance question ("are you within X miles of us?") that splits that list most evenly. Each question costs 5 minutes.
-3. Cross off stations the answer rules out, allowing for the quarter-mile hiding zone.
-4. When another question from the same spot would not help much, ride to the station nearest the middle of what is left, using predicted service.
-5. Repeat until they step into the hider's zone. They never see where the hider is.
-
-It is ordinary search logic written for this project. It uses no rulebook text, cards or artwork.
-
-**Treat its times as rough, and probably slow.** Real seekers have six kinds of question and better judgment. On the other hand, it ignores hider cards and the final search on foot, and repeats questions freely. It never finished 35 of 553 medium rounds and 14 of 208 small ones. It covers one departure time on one day.
-
-### Three players, one turn each
-
-Each person hides once while the other two seek. Estimates start every turn at Target Field, add a guessed 20 minutes per turn for the final search, and count unfinished rounds as 11 hours.
-
-| Turns | Small game: typical day | Under 10 hours | Medium game: typical day | Under 10 hours |
-|---|---|---|---|---|
-| 3 | 11 hours | 42% | 14½ hours | 9% |
-| 4 | 15 hours | 16% | 19 hours | under 1% |
-| 6 | 23 hours | under 1% | 29 hours | never |
-
-So **turns, not people, decide the length of the day.** Six people work best as three pairs. Even three turns needs the 30-minute start, and probably a time limit per round. The app should let you set players, team size, hiding period and time limit.
 
 ## Adding other cities
 
@@ -130,15 +95,15 @@ The rule matters most downtown, where stations are closest together and quarter-
 - **Small server.** Polls each agency once and shares the result, so 50 players do not mean 50 times the load. It also hides keys and evens out agency differences.
 - **Trip planner of our own.** Reach is an "everywhere I can get by time T" search over the timetable. It is fast enough to run in the browser.
 - **Schedule first, live on top.** Same calculation, with predictions replacing schedule times where they exist.
-- **Start recording live feeds early.** Metro Transit's archive covers schedules, not delays. A few weeks of recordings would let a simulation say "you make this connection 8 times in 10."
-- **Map:** MapLibre with OpenStreetMap data, which also supplies the parks, museums and airports that other questions need.
+- **Start recording live feeds early.** Metro Transit's archive covers schedules, not delays. A few weeks of recordings would let the app say "you make this connection 8 times in 10."
+- **Map:** MapLibre with OpenStreetMap data.
 
 Check existing work first. [JetLagHideAndSeek](https://github.com/taibeled/JetLagHideAndSeek) is an MIT-licensed map tool for the question side of the game. From its description it does not simulate transit, which is the gap here.
 
 ### Suggested order
 
 1. City check and reach map for the Twin Cities, from schedules plus live predictions.
-2. Simulated rounds with a better seeker, and recorded delays.
+2. Recorded delays, so travel times show how reliable a connection is.
 3. A second city, preferably Boston or Denver, to prove the setup is reusable.
 4. Phone view for use during a real game.
 
@@ -150,12 +115,12 @@ The [US Copyright Office](https://www.copyright.gov/register/tx-games.html) says
 
 | Fine to build on | Keep out |
 |---|---|
-| Hiding, seeking, timers, distance questions, zones around stations | Rulebook sentences, or close paraphrases |
-| Our own question wording and settings | Card names, card text and curses |
+| Hiding, timers, zones around stations | Rulebook sentences, or close paraphrases |
+| Our own wording and settings | Card names, card text and curses |
 | Transit and map data, with credit | The show's name, logo, art or look in our branding |
 
 - **Give it its own name and look.** The mockups already use an original design.
-- **Make game rules settings.** Hiding time, zone size and question types become options that players fill in from the copy they own.
+- **Make game rules settings.** Hiding time and zone size become options that players fill in from the copy they own.
 - **Leave hider cards out of the public version**, or let players define their own.
 - **Say plainly that it is unofficial**, and ask the creators for permission before going public. I did not find a published fan-project policy.
 
@@ -163,21 +128,18 @@ The [US Copyright Office](https://www.copyright.gov/register/tx-games.html) says
 
 | Risk | What to do |
 |---|---|
-| Simulated round lengths are wrong | Play one real round and compare |
 | Tight connections fail in real life | Show the margin. Use recorded delays once available |
 | METRO lines change, or stops move during construction | Rebuild the station list with each weekly schedule and flag differences |
-| A live hider view could be used to cheat | Keep hider and seeker views separate |
 | Copyright and branding | See "Publishing it safely" |
 
 ## Mockups
 
-Open [mockups/index.html](mockups/index.html). All four use the same real snapshot, and nothing updates live.
+Open [mockups/index.html](mockups/index.html). All three use the same real snapshot, and nothing updates live.
 
 | Mockup | Question it answers |
 |---|---|
 | [City check](mockups/2-city-check.html) | Is this city worth a trip? |
 | [Reach map](mockups/1-reach-map.html) | Where could I hide? |
-| [Simulated round](mockups/3-round-replay.html) | How would a round play out? |
 | [Hider on the go](mockups/4-phone.html) | What can I still reach from here? |
 
 ## Decisions so far
@@ -189,11 +151,7 @@ Open [mockups/index.html](mockups/index.html). All four use the same real snapsh
 | Purpose | Planning first. Help during a real game later |
 | Audience | Your group now, possibly public later |
 | Borders | Minneapolis and St. Paul city limits |
-
-Still open:
-
-1. **Is there a longest day you would play?** It decides the hiding period and any time limit per round.
-2. **Does each turn start where the last one ended, or back at a fixed place?** I assumed a fixed start at Target Field.
+| Scope | Hider travel only. No seeker simulation or estimates of how long a hider lasts |
 
 ## Method and sources
 
