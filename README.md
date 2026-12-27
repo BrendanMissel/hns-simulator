@@ -52,6 +52,21 @@ Run these from the root.
 
 Tests and type checks do not need a build first. Tests do need Postgres, so run `pnpm db:start` before them.
 
+## Run the whole app in Docker
+
+This is how the app runs on the server. The [operations guide](docs/operations.md) covers the server itself. To try it on your own computer, create `.env` in this folder once, then start everything:
+
+```bash
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env
+docker compose -f compose.yaml -f compose.local.yaml up --build --detach --wait
+```
+
+The app is then on http://localhost:8080, and its Postgres on port 5433. Without `compose.local.yaml`, no ports are open. It has its own database, separate from the one `pnpm db:start` runs. To stop it and keep its data:
+
+```bash
+docker compose down
+```
+
 ## Changing the database
 
 1. Edit the tables in `packages/db/src/schema.ts`.
@@ -95,13 +110,13 @@ If npm cannot be reached, CI skips the vulnerability check rather than failing.
 
 ## Checks on pull requests
 
-Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, migration check, test and build. It starts Postgres for the tests with `pnpm db:start`, the same way you do.
+Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, migration check, test and build. It starts Postgres for the tests with `pnpm db:start`, the same way you do. A second job builds the Docker images, starts the whole stack, and checks that the page and `/api/ready` answer.
 
 A failed check does not block merging until the repo owner makes it required. This is done once, after CI has run at least once:
 
 1. On GitHub, open **Settings → Rules → Rulesets** and choose the `main` ruleset.
 2. Turn on **Require status checks to pass**.
-3. Choose **Add checks**, search for `check`, and pick the one from GitHub Actions.
+3. Choose **Add checks**, search for `check` and `stack`, and pick the ones from GitHub Actions.
 4. Save changes.
 
 ## Layout
@@ -121,6 +136,7 @@ GitHub Pages serves the mockups from the root of `main`, which is why the root h
 ## Docs
 
 - [Project plan](docs/project-plan.md)
+- [Operations guide](docs/operations.md)
 - [Feasibility](docs/feasability.md)
 - [ADR 1: common transit interface](docs/adr/0001-common-transit-interface.md)
 - [ADR 2: stack and hosting](docs/adr/0002-stack-and-hosting.md)
