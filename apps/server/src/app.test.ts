@@ -40,7 +40,15 @@ test('is not ready when a check fails, but is still healthy', async () => {
   expect(response.json()).toEqual({
     error: { code: 'not_ready', message: 'Not available: database' },
   });
+  expect(logs).toContain('readiness check failed');
   expect((await app.inject('/api/health')).statusCode).toBe(200);
+});
+
+test('does not log health checks that pass', async () => {
+  start();
+  await app.inject('/api/health');
+  await app.inject('/api/ready');
+  expect(logs).toBe('');
 });
 
 test('answers 404 for an unknown route', async () => {
@@ -133,16 +141,16 @@ test('treats a response that does not match its schema as an unexpected error', 
 });
 
 test('gives each request its own ID in JSON logs', async () => {
-  start();
-  await app.inject('/api/health');
-  await app.inject('/api/health');
+  start().get('/api/place', () => 'ok');
+  await app.inject('/api/place');
+  await app.inject('/api/place');
   const lines = logs
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line) as { reqId?: string; req?: object });
   const received = lines.filter((line) => line.req);
   expect(received).toHaveLength(2);
-  expect(received[0]?.req).toEqual({ method: 'GET', route: '/api/health' });
+  expect(received[0]?.req).toEqual({ method: 'GET', route: '/api/place' });
   expect(new Set(received.map((line) => line.reqId)).size).toBe(2);
 });
 

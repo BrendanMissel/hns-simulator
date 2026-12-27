@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+docs
+mockups
+scripts
+*.md
+compose*.yaml
+Dockerfile
+**/*.test.ts
+**/*.test.tsx

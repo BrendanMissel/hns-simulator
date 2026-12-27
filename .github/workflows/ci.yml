@@ -59,3 +59,38 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: compose.yaml:compose.local.yaml
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Create the secrets file
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env
+
+      - name: Build the images
+        run: docker compose build
+
+      - name: Start the stack
+        run: docker compose up --detach --wait --wait-timeout 180
+
+      - name: Check the page and the API
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep '<div id="root">'
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/ready | grep '"ready"'
+
+      - name: Check nothing of ours runs as root
+        run: |
+          for service in api worker web; do
+            test "$(docker compose exec -T "$service" id -u)" != 0
+          done
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
