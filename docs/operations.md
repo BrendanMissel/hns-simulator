@@ -78,11 +78,14 @@ The app starts by itself, with its data. Services that you stopped by hand stay 
 ## Update
 
 ```bash
-git pull
-docker compose up --build --detach --wait
+git pull &&
+docker compose build &&
+docker compose run --rm migrate &&
+docker compose up --detach --wait &&
+docker image prune --force
 ```
 
-This also runs new migrations. If a migration fails, the new API and worker do not start, and `docker compose logs migrate` says why.
+Each step runs only if the one before it worked. The old version keeps running while the images build and the migrations run, so if either fails, the app stays up and the error is on the screen. The last step deletes images that nothing uses any more, which would otherwise fill the disk.
 
 ## See how it is doing
 
