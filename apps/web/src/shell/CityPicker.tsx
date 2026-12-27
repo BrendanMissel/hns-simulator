@@ -24,6 +24,7 @@ export function CityPicker({ cities, city, onChange }: Props) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    if (!open) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
@@ -33,7 +34,7 @@ export function CityPicker({ cities, city, onChange }: Props) {
     const current = items.findIndex((item) => item === document.activeElement);
     const next = {
       ArrowDown: (current + 1) % items.length,
-      ArrowUp: (current - 1 + items.length) % items.length,
+      ArrowUp: current > 0 ? current - 1 : items.length - 1,
       Home: 0,
       End: items.length - 1,
     }[event.key];
@@ -45,6 +46,7 @@ export function CityPicker({ cities, city, onChange }: Props) {
   return (
     <div
       className={styles.picker}
+      onKeyDown={onKeyDown}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -66,14 +68,7 @@ export function CityPicker({ cities, city, onChange }: Props) {
         </svg>
       </button>
       {open && (
-        <div
-          ref={menu}
-          id={menuId}
-          className={styles.menu}
-          role="menu"
-          aria-label="City"
-          onKeyDown={onKeyDown}
-        >
+        <div ref={menu} id={menuId} className={styles.menu} role="menu" aria-label="City">
           <p aria-hidden="true">City</p>
           {cities.map((option) => (
             <button

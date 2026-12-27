@@ -62,6 +62,17 @@ test('Escape closes the list and keeps the city', async () => {
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'City: Twin Cities' }));
 });
 
+test('keys still work when focus goes back to the button', async () => {
+  const user = await openWithKeyboard();
+  await user.tab({ shift: true });
+  expect(document.activeElement).toBe(button());
+  await user.keyboard('{ArrowUp}');
+  expect(focused()).toBe('Atlanta');
+  await user.tab({ shift: true });
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
 test('leaving the list closes it', async () => {
   const user = await openWithKeyboard();
   await user.click(screen.getByRole('link', { name: 'Next' }));
