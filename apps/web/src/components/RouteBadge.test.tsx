@@ -1,18 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { RouteBadge, WalkBadge, type BadgeRoute } from './RouteBadge.tsx';
+import { RouteBadge, WalkBadge } from './RouteBadge.tsx';
 
 const ink = 'rgb(27, 42, 73)';
 const white = 'rgb(255, 255, 255)';
 
-test.each<[string, BadgeRoute['color'], string]>([
+test.each([
   ['Blue', '#00539F', white],
   ['Green', '#008144', white],
   ['Red', '#E71324', white],
   ['Gold', '#FFDF52', ink],
   ['Orange', '#F68B1F', ink],
-])('uses readable text on the %s line', (name, color, text) => {
-  render(<RouteBadge route={{ name, mode: 'rail', ...(color && { color }) }} />);
+] as const)('uses readable text on the %s line', (name, color, text) => {
+  render(<RouteBadge route={{ name, mode: 'rail', color }} />);
   expect(getComputedStyle(screen.getByText(name)).color).toBe(text);
 });
 
