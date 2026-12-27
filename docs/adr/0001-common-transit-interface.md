@@ -136,4 +136,4 @@ Save one real snapshot per system as a test case, so a change made for one city 
 - **Cost:** some extra work before the first city ships, and a station list to maintain for each city.
 - **Still unknown:** live data from Portland, Washington DC, Bay Area 511 and Chicago, plus Pittsburgh rail's missing matches. The interface should fit them, but that is untested.
 
-**Suggested test of this decision:** build Metro Transit first, then Boston as the easy second city, then BART or Atlanta as the awkward third. If the third fits without changing the interface, the design holds.
+**Suggested test of this decision:** build Metro Transit first, then Madison as the easy second city, then Atlanta as the awkward third. If the third fits without changing the interface, the design holds.

@@ -190,7 +190,7 @@ Check existing work first. [JetLagHideAndSeek](https://github.com/taibeled/JetLa
 
 1. City check and reach map for the Twin Cities, from schedules plus live predictions.
 2. Recorded delays, so travel times show how reliable a connection is.
-3. Boston as a second city, then BART or Atlanta, to test the common interface in ADR 1.
+3. Madison as a second city, then Atlanta, to test the common interface in ADR 1.
 4. Phone view for use during a real game.
 
 ## Publishing it safely
