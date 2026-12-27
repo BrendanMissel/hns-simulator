@@ -1,3 +1,4 @@
+import { connect } from '@hns/db';
 import { buildApp } from './app.ts';
 import { createLogger } from './logger.ts';
 import { apiSettings, readSettingsOrExit } from './settings.ts';
@@ -6,7 +7,11 @@ const shutdownLimitMs = 9_000;
 
 const settings = readSettingsOrExit(apiSettings);
 const logger = createLogger(settings.LOG_LEVEL);
-const app = buildApp({ logger });
+const database = connect({
+  url: settings.DATABASE_URL,
+  onConnectionError: (error) => logger.warn({ err: error }, 'lost a database connection'),
+});
+const app = buildApp({ logger, readinessChecks: { database: database.ping } });
 
 let stopping = false;
 async function stop(signal: NodeJS.Signals): Promise<void> {
@@ -18,6 +23,7 @@ async function stop(signal: NodeJS.Signals): Promise<void> {
     process.exit(1);
   }, shutdownLimitMs).unref();
   await app.close();
+  await database.close();
   logger.info('stopped');
 }
 process.on('SIGTERM', (signal) => void stop(signal));

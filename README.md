@@ -6,7 +6,7 @@ Early days: the code is only a skeleton so far. See the [mockups](https://brenda
 
 ## Set up
 
-You need Node 26.15 or later in the 26 line (`.nvmrc` has the exact version, so `nvm install` works) and pnpm:
+You need Docker, Node 26.15 or later in the 26 line (`.nvmrc` has the exact version, so `nvm install` works) and pnpm:
 
 ```bash
 npm install -g pnpm@12.31.0
@@ -17,17 +17,20 @@ Then, in this folder:
 ```bash
 pnpm install
 cp apps/server/.env.example apps/server/.env
+pnpm db:start
+pnpm db:migrate
 ```
 
-The second command creates your local server settings, which git ignores. The API will not start without the required ones:
+The second command creates your local server settings, which git ignores. The last two start Postgres in Docker and set up its tables. The API will not start without the required ones:
 
-| Setting     | Required | What it does                                                                       |
-| ----------- | -------- | ---------------------------------------------------------------------------------- |
-| `HOST`      | Yes      | Address the API listens on. Use `0.0.0.0` inside a container                       |
-| `PORT`      | Yes      | Port the API listens on. The web app's dev server expects 3000                     |
-| `LOG_LEVEL` | No       | `trace`, `debug`, `info`, `warn`, `error`, `fatal` or `silent`. Defaults to `info` |
+| Setting        | Required | What it does                                                                       |
+| -------------- | -------- | ---------------------------------------------------------------------------------- |
+| `HOST`         | Yes      | Address the API listens on. Use `0.0.0.0` inside a container                       |
+| `PORT`         | Yes      | Port the API listens on. The web app's dev server expects 3000                     |
+| `DATABASE_URL` | Yes      | Postgres address, for the API, the worker and migrations                           |
+| `LOG_LEVEL`    | No       | `trace`, `debug`, `info`, `warn`, `error`, `fatal` or `silent`. Defaults to `info` |
 
-Requests can contain a player's location, so logs leave out bodies, URLs, IP addresses and error messages. Do not log anything a player sent.
+Requests can contain a player's location, so logs leave out bodies, URLs, IP addresses and error messages. Do not log anything a player sent. Migrations are the exception: they log the database's error message, because they never handle a request.
 
 ## Commands
 
@@ -41,9 +44,31 @@ Run these from the root.
 | `pnpm lint`               | Checks code rules and formatting                                                         |
 | `pnpm format`             | Fixes formatting                                                                         |
 | `pnpm build`              | Builds everything into `dist` folders                                                    |
+| `pnpm db:start`           | Starts the local Postgres and waits until it answers                                     |
+| `pnpm db:stop`            | Stops it and keeps its data                                                              |
+| `pnpm db:generate`        | Writes a migration for changes to the tables                                             |
+| `pnpm db:migrate`         | Runs the migrations that have not run yet                                                |
 | `pnpm check:new-packages` | Checks packages this branch adds, compared with `origin/main`                            |
 
-Tests and type checks do not need a build first.
+Tests and type checks do not need a build first. Tests do need Postgres, so run `pnpm db:start` before them.
+
+## Changing the database
+
+1. Edit the tables in `packages/db/src/schema.ts`.
+2. Run `pnpm db:generate`, and read the SQL it writes to `packages/db/migrations`.
+3. Run `pnpm db:migrate`, then commit the SQL together with the change to the tables.
+
+Rules:
+
+- **Add first, remove in a later release.** A release may add tables and columns, but may only remove or rename something that the release before it had already stopped using. The previous version then still works with the new database, so a rollback only means running the old code. A new column needs a default or has to allow nulls, because the old code does not fill it in.
+- **Never edit a migration that has been merged.** Add another one.
+- **Generate again after a conflict.** If someone else's migration was merged first, delete yours, take theirs, and run `pnpm db:generate`. Drizzle skips migrations that are older than the last one it ran, and a test checks the order.
+- **Times are `timestamptz`**, with `timestamp(..., { withTimezone: true })`. A test checks this.
+- **Service dates are `date`.** A transit day can run past midnight, so a 1:15 AM departure can belong to the day before. Store the service date next to the time instead of working it out.
+
+Migrations run as their own step, before the API and worker start. Neither of them migrates.
+
+A test that needs a database calls `createTestDatabase()` from `@hns/db/testing` in `beforeAll`, and `drop()` in `afterAll`. It gets its own database with every migration applied.
 
 ## Adding a package
 
@@ -70,7 +95,7 @@ If npm cannot be reached, CI skips the vulnerability check rather than failing.
 
 ## Checks on pull requests
 
-Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, test and build. It starts an empty Postgres 18 database for tests, with its address in `DATABASE_URL`.
+Every pull request, and every push to `main`, runs the [CI workflow](.github/workflows/ci.yml): package checks, install, lint, type check, migration check, test and build. It starts an empty Postgres 18 database for tests, with its address in `DATABASE_URL`.
 
 A failed check does not block merging until the repo owner makes it required. This is done once, after CI has run at least once:
 

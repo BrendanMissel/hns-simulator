@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env --conditions=hns-source src/api.ts",
     "dev:worker": "node --watch --env-file-if-exists=.env --conditions=hns-source src/worker.ts",
+    "migrate": "node --env-file-if-exists=.env --conditions=hns-source src/migrate.ts",
     "start:api": "node dist/api.js",
     "start:worker": "node dist/worker.js",
+    "start:migrate": "node dist/migrate.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json"
   },
