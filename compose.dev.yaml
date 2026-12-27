@@ -1,0 +1,21 @@
+name: hns-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: hns
+      POSTGRES_PASSWORD: hns
+      POSTGRES_DB: hns
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U hns -d hns
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres:
