@@ -34,7 +34,7 @@ packages/transit  Schedule and live adapters, plus city settings for "msp"
 packages/db       Postgres tables, migrations and queries
 ```
 
-- Reach is computed **on the server**, which keeps the timetable and live predictions in memory. The feasibility doc suggested the browser, so ADR 2 records the change and [#3](https://github.com/BrendanMissel/hns-simulator/issues/3) updates the doc.
+- Reach is computed **on the server**, which keeps the timetable and live predictions in memory. The feasibility doc suggested the browser, and [ADR 2](adr/0002-stack-and-hosting.md) records the change.
 - One response covers every "if you leave in N minutes" choice, so the phone slider needs no further requests and the last result still works without signal.
 - Processed timetables are files on a disk volume. Postgres holds their versions, City check results and delays.
 - Station corrections live in a reviewed file in git, not in the database.

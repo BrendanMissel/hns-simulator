@@ -1,3 +1,10 @@
 .DS_Store
 mockups.zip
 .claude/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

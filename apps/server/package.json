@@ -1,0 +1,23 @@
+{
+  "name": "@hns/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --conditions=hns-source src/api.ts",
+    "dev:worker": "node --watch --conditions=hns-source src/worker.ts",
+    "start:api": "node dist/api.js",
+    "start:worker": "node dist/worker.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hns/core": "workspace:*",
+    "@hns/db": "workspace:*",
+    "@hns/transit": "workspace:*",
+    "fastify": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
+  }
+}
