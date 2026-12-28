@@ -59,7 +59,7 @@ interface Route {
   name: string;
   mode: "rail" | "rapidBus" | "bus" | "ferry" | "other";   // ours, not the agency's code
   countsAsStation: boolean;                                // the game rule, set per city
-  color?: `#${string}`;                                    // "#0053a0"
+  color?: `#${string}`;
   shapes: [lat: number, lon: number][][];
 }
 

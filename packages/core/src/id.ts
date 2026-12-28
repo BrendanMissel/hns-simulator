@@ -1,10 +1,11 @@
 /** An agency's ID prefixed with its system, such as "msp:901", so cities never collide. */
 export type Id = string;
 
+export const systemIdPattern = /^[^:]+$/;
 export const idPattern = /^[^:]+:.+$/s;
 
 export function makeId(systemId: string, agencyId: string): Id {
-  if (systemId === '' || systemId.includes(':') || agencyId === '') {
+  if (!systemIdPattern.test(systemId) || agencyId === '') {
     throw new Error(`Cannot make an ID from "${systemId}" and "${agencyId}"`);
   }
   return `${systemId}:${agencyId}`;

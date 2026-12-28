@@ -45,5 +45,5 @@ export function writeLiveSnapshot(snapshot: LiveSnapshot): string {
 }
 
 export function readLiveSnapshot(text: string): LiveSnapshot {
-  return z.decode(liveSnapshotSchema, JSON.parse(text) as z.input<typeof liveSnapshotSchema>);
+  return liveSnapshotSchema.parse(JSON.parse(text));
 }

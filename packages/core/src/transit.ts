@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idPattern } from './id.ts';
+import { idPattern, systemIdPattern } from './id.ts';
 
 export const idSchema = z.string().regex(idPattern, 'must be a prefixed ID such as msp:901');
 export const timeSchema = z.int();
@@ -21,7 +21,7 @@ function isTimeZone(name: string): boolean {
 }
 
 export const systemInfoSchema = z.object({
-  id: z.string().regex(/^[^:]+$/, 'must be a system ID such as msp, without a colon'),
+  id: z.string().regex(systemIdPattern, 'must be a system ID such as msp, without a colon'),
   name: z.string().min(1),
   timeZone: z.string().refine(isTimeZone, 'must be a time zone such as America/Chicago'),
   attribution: z.string(),
