@@ -1,0 +1,78 @@
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  font-weight: 600;
+}
+
+.track {
+  flex: none;
+  width: 92px;
+  height: 14px;
+  position: relative;
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: var(--ink);
+}
+
+.track b {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+
+.track b + b {
+  right: 0;
+}
+
+.track u {
+  position: absolute;
+  top: 2px;
+  left: 16px;
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--hide);
+  box-shadow: 0 0 0 2px #fff;
+  animation: travel 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes travel {
+  to {
+    left: 58px;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 60px;
+  gap: 10px 40px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row div {
+  background: var(--quiet);
+  border-radius: 3px;
+  height: 14px;
+}
+
+.row div:last-child {
+  height: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track u {
+    animation: none;
+    left: 37px;
+  }
+}

@@ -1,0 +1,56 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  overflow: hidden;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  z-index: 5;
+  background: #fff;
+  padding: 12px 16px 10px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.skip:focus {
+  left: 8px;
+  top: 8px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  height: 66px;
+  flex: none;
+  padding: 0 24px;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.content:focus {
+  outline: 0;
+}
+
+@media (max-width: 800px) {
+  .bar {
+    order: 3;
+    display: block;
+    height: auto;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+}
