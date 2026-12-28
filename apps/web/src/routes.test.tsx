@@ -59,6 +59,8 @@ test('pages change with the keyboard, and focus moves to the new page', async ()
   await user.tab();
   expect(document.activeElement).toBe(link('Skip to page content'));
   await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'City: Twin Cities' }));
+  await user.tab();
   expect(document.activeElement).toBe(link('Reach map'));
   await user.tab();
   expect(document.activeElement).toBe(link('On the go'));

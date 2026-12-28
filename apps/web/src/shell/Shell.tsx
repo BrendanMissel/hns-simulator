@@ -1,9 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { twinCities } from '@hns/core';
+import { useEffect, useRef, useState } from 'react';
 import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router';
+import { cities, CityContext } from './city.ts';
+import { CityPicker } from './CityPicker.tsx';
 import { Navigation } from './Navigation.tsx';
 import styles from './Shell.module.css';
 
 export function Shell() {
+  const [city, setCity] = useState(twinCities);
   const content = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
@@ -30,10 +34,13 @@ export function Shell() {
         Skip to page content
       </a>
       <header className={styles.bar}>
+        <CityPicker cities={cities} city={city} onChange={setCity} />
         <Navigation />
       </header>
       <main className={styles.content} id="content" ref={content} tabIndex={-1}>
-        <Outlet />
+        <CityContext value={city}>
+          <Outlet />
+        </CityContext>
       </main>
     </div>
   );
