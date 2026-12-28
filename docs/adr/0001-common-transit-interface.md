@@ -1,6 +1,6 @@
 # ADR 1: One common transit interface, with an adapter per system
 
-**Status:** Proposed, December 26, 2026
+**Status:** Accepted, December 28, 2026
 
 ## Context
 
@@ -14,7 +14,9 @@ The app should work in many cities, but building directly on Metro Transit's fee
 4. **Live data must prove it matches before it is used.** If the checks fail, the app falls back to the schedule and says so.
 5. **Vehicle positions are optional.** Nothing about reach depends on them.
 
-## Proposed interface
+## Interface
+
+The code is in `packages/core`. Each type comes from a Zod schema there, which also checks data read from files, API responses and city settings.
 
 ```ts
 // Every ID is prefixed with its system ("msp:901"), so cities never collide.
@@ -57,7 +59,7 @@ interface Route {
   name: string;
   mode: "rail" | "rapidBus" | "bus" | "ferry" | "other";   // ours, not the agency's code
   countsAsStation: boolean;                                // the game rule, set per city
-  color?: string;
+  color?: `#${string}`;                                    // "#0053a0"
   shapes: [lat: number, lon: number][][];
 }
 
@@ -96,6 +98,21 @@ interface MatchQuality {
   usable: boolean;                 // false: ignore live data and tell the user
 }
 ```
+
+### Changes made while building it
+
+- **`Route.color` is `#` and six hex digits**, not any string. GTFS leaves out the `#`, so adapters add it. Pages can then use the color as it is.
+- **Times are whole seconds.** Adapters round anything finer.
+
+### Writing a live snapshot as JSON
+
+JSON has no `Map`, so `writeLiveSnapshot` writes each one as a list of `[key, value]` pairs, and `readLiveSnapshot` turns them back:
+
+```json
+{ "trips": [["msp:123", { "cancelled": false, "calls": [[4, { "depart": 1798300930, "skipped": false }]] }]] }
+```
+
+Pairs keep call positions as numbers, where an object would turn them into text. Both functions check the whole snapshot, and throw rather than write or read something broken.
 
 ## What each adapter must handle
 

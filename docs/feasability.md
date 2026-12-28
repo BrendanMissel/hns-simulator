@@ -11,7 +11,7 @@ Four findings should shape the app:
 1. **Minneapolis and St. Paul are playable, on the line between small and medium.** Inside the two city borders there are 147 METRO stations in 113 square miles. The rulebook suggests 100 to 500 stations and 100 to 1,000 square miles for medium. A 30-minute hiding period from Target Field reaches about 70 of them, a 60-minute one nearly all.
 2. **Live data only helps for about the next hour.** Beyond that, agencies have not published predictions yet. Planning a future game has to run on schedules, ideally with typical delays added.
 3. **Where trains are now is not the useful part.** Arrival predictions decide how far a hider gets. Vehicle positions mostly make the map feel alive.
-4. **Other cities share the schedule format, but their live data varies.** Nine of the 14 live feeds decoded joined their schedule cleanly, and five need special handling. [ADR 1](adr/0001-common-transit-interface.md) proposes a common interface for this.
+4. **Other cities share the schedule format, but their live data varies.** Nine of the 14 live feeds decoded joined their schedule cleanly, and five need special handling. [ADR 1](adr/0001-common-transit-interface.md) sets a common interface for this.
 
 ## What Metro Transit provides
 
@@ -159,7 +159,7 @@ MVTA had 100% in both columns, but only 7 trips in each. Atlanta's figure includ
 
 ### Common interface
 
-[ADR 1](adr/0001-common-transit-interface.md) proposes one data model for every system, with an adapter for each that handles the differences above.
+[ADR 1](adr/0001-common-transit-interface.md) sets one data model for every system, with an adapter for each that handles the differences above.
 
 ## Station rule
 

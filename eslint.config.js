@@ -39,7 +39,9 @@ export default defineConfig(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [{ regex: '^(?!\\./|\\.\\./)|(^|/)(src|node_modules)/', message: coreMessage }],
+          patterns: [
+            { regex: '^(?!\\./|\\.\\./|zod$)|(^|/)(src|node_modules)/', message: coreMessage },
+          ],
         },
       ],
       'no-restricted-syntax': ['error', { selector: 'ImportExpression', message: coreMessage }],
