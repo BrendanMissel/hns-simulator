@@ -1,10 +1,7 @@
+import type { Route } from '@hns/core';
 import styles from './RouteBadge.module.css';
 
-export interface BadgeRoute {
-  name: string;
-  mode: 'rail' | 'rapidBus' | 'bus' | 'ferry' | 'other';
-  color?: `#${string}`;
-}
+export type BadgeRoute = Pick<Route, 'name' | 'mode' | 'color'>;
 
 const ink = '#1b2a49';
 const white = '#ffffff';
