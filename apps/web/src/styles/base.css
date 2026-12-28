@@ -1,0 +1,98 @@
+@font-face {
+  font-family: Overpass;
+  src: url('../assets/overpass-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Overpass;
+  src: url('../assets/overpass-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Overpass;
+  src: url('../assets/overpass-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Overpass;
+  src: url('../assets/overpass-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b2a49;
+  --soft: #55617a;
+  --line: #cdd5da;
+  --land: #e6ece8;
+  --water: #abcbdc;
+  --quiet: #e4e8ec;
+  --hide: #b3126a;
+  --tint: #f8e4ef;
+  --reach-1: #6b0a41;
+  --reach-2: #b3126a;
+  --reach-3: #dc6ca6;
+  --reach-4: #efb1ce;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font:
+    400 15px/1.45 Overpass,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hide);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  margin: 0;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}

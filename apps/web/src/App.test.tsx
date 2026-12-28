@@ -4,5 +4,5 @@ import { App } from './App.tsx';
 
 test('shows the app name', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { name: 'Twin Cities hider app' })).toBeDefined();
+  expect(screen.getByRole('heading', { name: 'Transit Hideout Helper' })).toBeDefined();
 });

@@ -1,8 +1,10 @@
+import { appName } from './app-name.ts';
+import { StationSign } from './components/StationSign.tsx';
+
 export function App() {
   return (
     <main>
-      <h1>Twin Cities hider app</h1>
-      <p>Nothing to see yet.</p>
+      <StationSign title={appName}>Nothing to see yet.</StationSign>
     </main>
   );
 }
