@@ -1,5 +1,5 @@
 import type { Id } from './id.ts';
-import type { Timetable, Trip } from './transit.ts';
+import type { Timetable } from './transit.ts';
 
 export function findTimetableProblems(timetable: Timetable): string[] {
   const problems: string[] = [];
@@ -13,51 +13,37 @@ export function findTimetableProblems(timetable: Timetable): string[] {
     return ids;
   };
 
+  const checkExists = (ids: Set<Id>, id: Id, reference: string): void => {
+    if (!ids.has(id)) problems.push(`${reference} ${id}, which does not exist`);
+  };
+
   const stopIds = collectIds('stop', timetable.stops);
   const stationIds = collectIds('station', timetable.stations);
   const routeIds = collectIds('route', timetable.routes);
   collectIds('trip', timetable.trips);
 
   for (const { id, stationId } of timetable.stops) {
-    if (stationId !== undefined && !stationIds.has(stationId)) {
-      problems.push(`stop ${id} is in station ${stationId}, which does not exist`);
-    }
+    if (stationId !== undefined) checkExists(stationIds, stationId, `stop ${id} is in station`);
   }
 
   for (const station of timetable.stations) {
-    for (const stopId of station.stopIds) {
-      if (!stopIds.has(stopId)) {
-        problems.push(`station ${station.id} has stop ${stopId}, which does not exist`);
-      }
-    }
-    for (const routeId of station.routeIds) {
-      if (!routeIds.has(routeId)) {
-        problems.push(`station ${station.id} has route ${routeId}, which does not exist`);
-      }
-    }
+    for (const id of station.stopIds) checkExists(stopIds, id, `station ${station.id} has stop`);
+    for (const id of station.routeIds) checkExists(routeIds, id, `station ${station.id} has route`);
   }
 
   for (const trip of timetable.trips) {
-    if (!routeIds.has(trip.routeId)) {
-      problems.push(`trip ${trip.id} is on route ${trip.routeId}, which does not exist`);
-    }
-    for (const { stopId } of trip.calls) {
-      if (!stopIds.has(stopId)) {
-        problems.push(`trip ${trip.id} calls at stop ${stopId}, which does not exist`);
+    checkExists(routeIds, trip.routeId, `trip ${trip.id} is on route`);
+    let previousDepart = -Infinity;
+    for (const [position, { stopId, arrive, depart }] of trip.calls.entries()) {
+      checkExists(stopIds, stopId, `trip ${trip.id} calls at stop`);
+      const call = `trip ${trip.id}, call ${position} at ${stopId},`;
+      if (depart < arrive) problems.push(`${call} departs before it arrives`);
+      if (arrive < previousDepart) {
+        problems.push(`${call} arrives before the previous call departs`);
       }
+      previousDepart = depart;
     }
-    addTimeProblems(trip, problems);
   }
 
   return problems;
-}
-
-function addTimeProblems(trip: Trip, problems: string[]): void {
-  let previousDepart = -Infinity;
-  for (const [position, { stopId, arrive, depart }] of trip.calls.entries()) {
-    const call = `trip ${trip.id}, call ${position} at ${stopId},`;
-    if (depart < arrive) problems.push(`${call} departs before it arrives`);
-    if (arrive < previousDepart) problems.push(`${call} arrives before the previous call departs`);
-    previousDepart = depart;
-  }
 }

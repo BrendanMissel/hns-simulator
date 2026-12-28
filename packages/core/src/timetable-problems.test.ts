@@ -8,14 +8,8 @@ import {
 } from './index.ts';
 import { at, smallTimetable } from './timetable.testing.ts';
 
-function item<Item>(items: Item[], position: number): Item {
-  const found = items[position];
-  if (found === undefined) throw new Error(`Nothing at position ${position}`);
-  return found;
-}
-
 function railCall(timetable: Timetable, position: number): Call {
-  return item(item(timetable.trips, 0).calls, position);
+  return timetable.trips[0]!.calls[position]!;
 }
 
 test('the hand-made timetable is valid and has no problems', () => {
@@ -51,22 +45,22 @@ test.each<[string, (timetable: Timetable) => void, string]>([
   ],
   [
     'a stop in a missing station',
-    (timetable) => (item(timetable.stops, 0).stationId = 'msp:gone'),
+    (timetable) => (timetable.stops[0]!.stationId = 'msp:gone'),
     'stop msp:north is in station msp:gone, which does not exist',
   ],
   [
     'a station with a missing stop',
-    (timetable) => item(timetable.stations, 0).stopIds.push('msp:gone'),
+    (timetable) => timetable.stations[0]!.stopIds.push('msp:gone'),
     'station msp:s-north has stop msp:gone, which does not exist',
   ],
   [
     'a station with a missing route',
-    (timetable) => item(timetable.stations, 0).routeIds.push('msp:gone'),
+    (timetable) => timetable.stations[0]!.routeIds.push('msp:gone'),
     'station msp:s-north has route msp:gone, which does not exist',
   ],
   [
     'a trip on a missing route',
-    (timetable) => (item(timetable.trips, 0).routeId = 'msp:gone'),
+    (timetable) => (timetable.trips[0]!.routeId = 'msp:gone'),
     'trip msp:rail-noon is on route msp:gone, which does not exist',
   ],
   [
@@ -76,22 +70,22 @@ test.each<[string, (timetable: Timetable) => void, string]>([
   ],
   [
     'a repeated stop',
-    (timetable) => timetable.stops.push(item(timetable.stops, 0)),
+    (timetable) => timetable.stops.push(timetable.stops[0]!),
     'stop msp:north is listed more than once',
   ],
   [
     'a repeated station',
-    (timetable) => timetable.stations.push(item(timetable.stations, 0)),
+    (timetable) => timetable.stations.push(timetable.stations[0]!),
     'station msp:s-north is listed more than once',
   ],
   [
     'a repeated route',
-    (timetable) => timetable.routes.push(item(timetable.routes, 0)),
+    (timetable) => timetable.routes.push(timetable.routes[0]!),
     'route msp:rail is listed more than once',
   ],
   [
     'a repeated trip',
-    (timetable) => timetable.trips.push(item(timetable.trips, 0)),
+    (timetable) => timetable.trips.push(timetable.trips[0]!),
     'trip msp:rail-noon is listed more than once',
   ],
 ])('reports %s', (_name, breakIt, problem) => {
@@ -103,6 +97,6 @@ test.each<[string, (timetable: Timetable) => void, string]>([
 test('reports every problem, not just the first', () => {
   const timetable = smallTimetable();
   railCall(timetable, 1).depart = at('12:04');
-  item(timetable.trips, 1).routeId = 'msp:gone';
+  timetable.trips[1]!.routeId = 'msp:gone';
   expect(findTimetableProblems(timetable)).toHaveLength(2);
 });
